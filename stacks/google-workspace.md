@@ -2,7 +2,7 @@
 
 **For organizations using Google Workspace for email, files, and identity in the post-Mythos era.**
 
-Google Workspace (formerly G Suite) runs email, docs, and identity for millions of small businesses. Google is a Glasswing founding partner — they're scanning their code. But your configuration is on you.
+Google Workspace (formerly G Suite) runs email, docs, and identity for millions of small businesses. Google was a Project Glasswing founding partner, so its own code has been scanned. But your configuration is on you.
 
 ---
 
@@ -13,11 +13,12 @@ Google Workspace (formerly G Suite) runs email, docs, and identity for millions 
 - [ ] **Enforce 2-Step Verification for all users**
   - Admin console → Security → 2-Step Verification → Enforcement → Turn on enforcement
   - Set enrollment period (grace period for users to set up MFA)
-  - After grace period: users without MFA are locked out
+  - After grace period: users without MFA are locked out, so confirm everyone (including admins) has enrolled and saved backup codes first
 - [ ] **Require phishing-resistant MFA for admins** (security keys)
   - Admin console → Security → 2-Step Verification → Allowed methods → Security keys only (for admin OU)
-- [ ] **Disable less secure app access** (legacy protocols that bypass MFA)
-  - Admin console → Security → Less secure apps → Disable access for all users
+- [ ] **Audit app passwords and turn them off where you can** (an app password skips the 2-Step prompt)
+  - Google ended password-only sign-in for "less secure apps" on [May 1, 2025](https://support.google.com/a/answer/6260879). Older guides told you to flip that toggle; what matters now is app passwords and OAuth grants
+  - Copiers and older mail programs need OAuth or an app password. List each one and why it exists
 
 ### Advanced Protection Program
 
@@ -71,8 +72,10 @@ For high-risk users (CEO, CFO, controller, anyone with financial authority):
   - Admin console → Apps → Google Workspace → Gmail → Authenticate email → Generate new record → Add to DNS → Start authentication
 - [ ] **DMARC record** in DNS:
   ```
-  v=DMARC1; p=reject; rua=mailto:dmarc-reports@yourdomain.com; pct=100
+  v=DMARC1; p=reject; rua=mailto:dmarc-reports@yourdomain.com
   ```
+
+> **SPF and DMARC can block your own mail.** Publish only one SPF record, and list every service that sends as your domain (invoicing, payroll, newsletters, copiers) before using `-all`. Start DMARC at `p=none`, read the reports for a few weeks, then move to `quarantine` and `reject`.
 
 ### Email Routing Audit
 
@@ -152,12 +155,12 @@ For high-risk users (CEO, CFO, controller, anyone with financial authority):
 
 ## 7. Mythos-Specific Concerns
 
-Google is a Glasswing founding partner. Chrome (the world's dominant browser) and Android are being scanned by Mythos. Expect accelerated security patches through July 2026.
+Google was a Glasswing founding partner; the program was [folded into Anthropic's Cyber Verification Program on October 6, 2026](https://www.anthropic.com/news/cyber-verification-program). Chrome still needed emergency fixes: Chrome zero-days entered the [CISA KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) on June 9, September 4, September 9 and November 10, 2026.
 
 But:
 - Google patches **their code**, not your **configuration**
 - A perfectly patched Gmail is still compromised if a user granted OAuth access to a malicious app
-- Chrome patches will ship faster — verify auto-update is working on all machines
+- A Chrome update does nothing until the browser is **relaunched**. Set a forced relaunch deadline in Admin console → Devices → Chrome → Settings
 
 **Auto-update Chrome. Audit your OAuth grants. Enforce MFA. That's the floor.**
 
@@ -166,7 +169,7 @@ But:
 ## Quick Wins (Do Today)
 
 1. Enforce 2-Step Verification for all users — Admin console, one toggle
-2. Disable less secure app access — Admin console, one toggle
+2. Audit app passwords and third-party app access — Admin console → Security
 3. Check DMARC record — one DNS lookup
 4. Audit external Drive sharing — one report
 5. Enable external email warning banner — Admin console, one toggle

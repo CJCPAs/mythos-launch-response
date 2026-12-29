@@ -1,5 +1,7 @@
 # Phase 5: Continuous Defense
 
+**Last Updated:** December 2026
+
 **Timeline: Permanent. This is the new normal.**
 
 Periodic vulnerability management is dead. In the AI vulnerability era, defense must be continuous.
@@ -10,13 +12,13 @@ Periodic vulnerability management is dead. In the AI vulnerability era, defense 
 
 Old model: Scan quarterly, patch monthly, pen-test annually.
 
-New model: Scan continuously, patch within hours, AI-assisted review on every commit.
+New model: Scan continuously, patch what attackers are using within 3 days (sooner if it faces the internet), and add AI-assisted review to code changes.
 
 ### Core Principles
 
 1. **Assume your defenses will be ground through.** AI doesn't get tired. Friction-based security (obscurity, complexity, tedium) no longer works as a primary defense.
 
-2. **Patch windows must shrink to near-zero.** When AI can convert a published CVE into a working exploit in minutes, your 70-day patch window is 70 days of exposure.
+2. **Patch windows must shrink to near-zero.** When AI can help turn a published CVE into a working exploit in hours, a 70-day patch window is 70 days of exposure.
 
 3. **Defense in depth still matters - but differently.** Layer defenses so that breaching one layer doesn't give access to everything. But make each layer genuinely hard, not just tedious.
 
@@ -33,37 +35,48 @@ Add security scanning to every pull request:
 name: Security Scan
 on: [pull_request]
 
+# The scan only needs to read the code
+permissions:
+  contents: read
+
 jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      
+      # Actions are pinned to a full commit SHA because tags can be moved
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history, for the secrets scan
+          persist-credentials: false
+
       - name: Run npm audit
-        run: npm audit --production --audit-level=high
-      
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Run Semgrep
-        uses: returntocorp/semgrep-action@v1
-        with:
-          config: >-
-            p/security-audit
-            p/nodejs
-            p/typescript
-      
+        run: |
+          pipx install semgrep==1.190.0
+          semgrep scan --error --metrics=off \
+            --config p/security-audit \
+            --config p/javascript \
+            --config p/typescript
+
       - name: Check for secrets
-        uses: trufflesecurity/trufflehog@main
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
-          extra_args: --only-verified
+          version: 3.101.0
+          extra_args: --results=verified,unknown
 ```
 
-### Future: AI-Assisted PR Review
+Versions are current as of December 29, 2026. Pinned versions do not update themselves; the [Dependabot settings in doc 13](13-patch-wave-monitoring.md#23-automated-monitoring-setup) will propose updates for the two actions, but you must update the Semgrep version by hand. The old `returntocorp/semgrep-action` is deprecated, so this sample runs Semgrep directly.
 
-When Mythos-class models become available via API:
+### AI-Assisted PR Review
+
+Current models can do this now. The outline below is a placeholder, not working code. Two cautions: text inside a pull request can try to give the AI instructions (prompt injection), so give the job read-only access and no deployment secrets; and do not let the AI approve or merge on its own.
 
 ```yaml
       - name: AI Security Review
         run: |
-          # Send changed files to Mythos for security review
+          # Send changed files to a current model for security review
           # Block PR if Critical or High findings
           # Auto-comment findings on the PR
 ```
@@ -86,7 +99,7 @@ When Mythos-class models become available via API:
 - **Cloudflare WAF + Bot Management** - front-line defense
 - **Supabase Logs** - database access patterns
 - **Vercel Logs** - serverless function behavior
-- **PostHog** - user behavior anomalies (you already have this)
+- **PostHog** or similar product analytics - user behavior anomalies
 - **CrowdStrike / SentinelOne** - endpoint detection
 - **Wiz** - cloud security posture management
 
@@ -96,10 +109,10 @@ When Mythos-class models become available via API:
 
 | Frequency | Scope | Model |
 |-----------|-------|-------|
-| Every PR | Changed files only | Best available (Opus 4.6+) |
+| Every PR | Changed files only | Best available (for example, Claude Opus 5.6) |
 | Weekly | Full application scan | Best available |
 | Monthly | Infrastructure + dependencies | Best available |
-| Quarterly | Full red-team exercise | Mythos-class if available |
+| Quarterly | Full red-team exercise | Mythos-class if you are approved for it; otherwise a qualified tester |
 | On any CVE affecting your stack | Targeted scan of affected components | Immediately |
 
 ---
@@ -118,7 +131,7 @@ When Mythos-class models become available via API:
 
 The landscape is changing weekly. Stay current:
 
-- Follow Anthropic's security blog and Glasswing updates
+- Follow your main vendors' security advisories
 - Monitor CISA's Known Exploited Vulnerabilities catalog
 - Join relevant ISACs (Information Sharing and Analysis Centers) for your industry
 - Attend security conferences or follow their proceedings (RSA, DEF CON, Black Hat)

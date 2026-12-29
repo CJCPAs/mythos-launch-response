@@ -1,6 +1,8 @@
 # Mythos Readiness Skill for Claude Code
 
-**An interactive security co-pilot that walks you through the entire Mythos response — from baseline verification to Day 1 scanning.**
+**An interactive security checklist for Claude Code — from baseline verification to AI scanning of code you own.**
+
+> **You do not need Mythos access.** As of December 29, 2026, the readiness mode and most of the scanning prompts work with generally available Claude models. Verified defenders, including individuals, can apply for Defense Access under Anthropic's [Cyber Verification Program](https://support.claude.com/articles/14604842). The skill gives educational guidance, not professional security advice; see the [disclaimer](../README.md).
 
 This skill turns the repo's documentation into an executable, personalized, step-by-step workflow inside Claude Code.
 
@@ -13,12 +15,12 @@ This skill turns the repo's documentation into an executable, personalized, step
 - Loads ONLY the hardening guides relevant to your environment
 - Creates a personalized checklist tracked in real-time
 - Walks through Phase 0 baseline verification interactively (patches, MFA, credentials, backups, network)
-- Won't let you skip critical items — completion gates enforce basics-first
+- Is told to stop at critical items until they are fixed (basics first). An AI can still make mistakes, so check its results
 - Integrates Snyk scans and Trail of Bits security skills at the right phases
 - Runs audit scripts where possible
 - Generates a readiness report with before/after self-assessment score
 
-**Mode B — Day 1 Response (when you get Mythos access):**
+**Mode B — Day 1 Response (AI scanning of your own code):**
 - Re-verifies your baseline
 - Auto-fills all 19 scanning prompts with your stack context (fill in details once, not 19 times)
 - Executes the prompt series in priority order
@@ -39,6 +41,7 @@ This skill turns the repo's documentation into an executable, personalized, step
 git clone https://github.com/CJCPAs/mythos-launch-response.git
 
 # Copy the skill to your Claude Code skills directory
+mkdir -p ~/.claude/skills
 cp -r mythos-launch-response/skill ~/.claude/skills/mythos-readiness
 ```
 
@@ -46,7 +49,8 @@ cp -r mythos-launch-response/skill ~/.claude/skills/mythos-readiness
 
 ```bash
 git clone https://github.com/CJCPAs/mythos-launch-response.git
-ln -s $(pwd)/mythos-launch-response/skill ~/.claude/skills/mythos-readiness
+mkdir -p ~/.claude/skills
+ln -s "$(pwd)"/mythos-launch-response/skill ~/.claude/skills/mythos-readiness
 ```
 
 ### Verify Installation
@@ -94,7 +98,7 @@ skill/
 └── references/
     ├── phase-0-baseline.md           Baseline verification (patches, MFA, creds, backups, network)
     ├── stack-credentials.md          Password, MFA, banking, recovery, breach response
-    ├── stack-microsoft-365.md        Microsoft 365 / Azure AD hardening
+    ├── stack-microsoft-365.md        Microsoft 365 / Entra ID hardening
     ├── stack-google-workspace.md     Google Workspace hardening
     ├── stack-windows.md              Windows workstation hardening
     ├── stack-linux.md                Linux server hardening
@@ -108,6 +112,8 @@ skill/
     └── stack-network.md              Network equipment hardening
 ```
 
+Open any file: [SKILL.md](SKILL.md), [phase-0-baseline](references/phase-0-baseline.md), [credentials](references/stack-credentials.md), [microsoft-365](references/stack-microsoft-365.md), [google-workspace](references/stack-google-workspace.md), [windows](references/stack-windows.md), [linux](references/stack-linux.md), [wordpress](references/stack-wordpress.md), [aws](references/stack-aws.md), [docker](references/stack-docker.md), [supabase](references/stack-supabase.md), [nextjs-vercel](references/stack-nextjs-vercel.md), [cloudflare](references/stack-cloudflare.md), [vpn](references/stack-vpn.md), [network](references/stack-network.md).
+
 References are loaded **conditionally** — if you don't use AWS, the AWS reference never loads. This keeps Claude's context focused on what matters for your specific environment.
 
 ---
@@ -119,7 +125,7 @@ The skill orchestrates these tools when available in your environment:
 | Tool | When Used | Required? |
 |------|-----------|:---------:|
 | **Snyk MCP** (code, SCA, IaC, container) | Phase 2 pre-scanning | No |
-| **Trail of Bits skills** (find-bugs, security-review, etc.) | Phases 1-6 | No |
+| **[Trail of Bits skills](https://github.com/trailofbits/skills)** (insecure-defaults, fp-check, etc.) | Phases 1-6 | No |
 | **Repo audit scripts** (audit-windows.ps1, audit-linux.sh, etc.) | Phase 0 baseline | No |
 
 The skill works without any of these — it falls back to interactive checklist guidance. The tools make it faster and more thorough.
@@ -128,8 +134,10 @@ The skill works without any of these — it falls back to interactive checklist 
 
 ## Safety
 
-- Never auto-applies fixes — all remediation requires human review
-- Never scans production systems directly — uses isolated environments
-- Never stores or displays credentials — audits their existence, not values
+The skill instructs Claude to follow these rules. Instructions are not a technical barrier, so also keep Claude Code's permission prompts on:
+
+- Does not auto-apply fixes — all remediation requires human review
+- Does not scan production systems directly — uses isolated environments
+- Does not store or display credentials — audits their existence, not values
 - Stops and escalates on evidence of active compromise
-- Tracks API credit spend if using Mythos (alerts at 50% and 80% of budget)
+- Tracks API spend when using a paid API (alerts at 50% and 80% of budget)

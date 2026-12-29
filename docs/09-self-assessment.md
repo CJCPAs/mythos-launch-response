@@ -2,6 +2,8 @@
 
 **How ready is your organization for the post-Mythos threat landscape?**
 
+**Last Updated:** December 2026
+
 Answer each question honestly. Yes = 1 point. No = 0 points.
 
 ---
@@ -12,7 +14,7 @@ These are non-negotiable. If you score below 8 here, stop and fix these before a
 
 | # | Question | Yes/No |
 |:-:|----------|:------:|
-| 1 | All operating systems are set to auto-update (and you've verified it, not just assumed it) | |
+| 1 | All operating systems are still supported by the vendor, set to auto-update, and restarted to apply updates (you've verified it, not just assumed it). Windows 10 counts as No unless enrolled in Extended Security Updates | |
 | 2 | All web browsers are set to auto-update | |
 | 3 | Multi-factor authentication (MFA) is enabled on all email accounts | |
 | 4 | MFA is enabled on all banking and financial accounts | |
@@ -35,14 +37,14 @@ These separate "we have some security" from "we take security seriously."
 |:-:|----------|:------:|
 | 11 | All internet-facing services are inventoried (you have a written list) | |
 | 12 | No Remote Desktop Protocol (RDP) is exposed directly to the internet | |
-| 13 | Firewall rules have been reviewed in the last 90 days | |
+| 13 | Firewall and VPN firmware is current, and firewall rules have been reviewed in the last 90 days | |
 | 14 | DMARC, DKIM, and SPF are configured on your email domain | |
 | 15 | Endpoint Detection and Response (EDR) is deployed, not just traditional antivirus | |
 | 16 | All API keys and secrets have been rotated in the last 90 days | |
 | 17 | All inactive user accounts (no login in 90+ days) are disabled | |
 | 18 | Guest Wi-Fi is on a separate network from business systems | |
 | 19 | An incident response plan is documented and accessible offline | |
-| 20 | An active cyber insurance policy is in place | |
+| 20 | An active cyber insurance policy is in place, and you have checked it for AI-related exclusions | |
 
 **Your Intermediate score: ___ / 10**
 
@@ -70,7 +72,7 @@ These represent a mature security posture.
 
 | Score | Rating | What to Do |
 |:-----:|--------|-----------|
-| **21-25** | **Strong.** You have a solid security foundation. Focus on continuous improvement, advanced monitoring, and preparing for Mythos-class scanning when available. |  Review the [Day Zero Playbook](06-day-zero-playbook.md) |
+| **21-25** | **Strong.** You have a solid security foundation. Focus on continuous improvement, advanced monitoring, and AI-assisted review of your own code and configuration. |  Review the [Day Zero Playbook](06-day-zero-playbook.md) |
 | **16-20** | **Good foundation.** Your basics are mostly covered. Close the gaps in your Intermediate section — each one represents a real attack path. | Work through the [SMB Response Plan](02-smb-response-plan.md) sections 4-5 |
 | **10-15** | **Significant gaps.** You have some defenses but meaningful holes exist. Prioritize the Basics items you missed — they're the most impactful. | Work through the [SMB Response Plan](02-smb-response-plan.md) sections 3-4 |
 | **5-9** | **Critical exposure.** Multiple fundamental defenses are missing. An AI-assisted attacker could compromise your systems with minimal effort. | Start with the [Executive Summary](00a-executive-summary.md) actions TODAY |
@@ -98,7 +100,7 @@ Run this scorecard:
 - **Monthly** until you reach 20+
 - **Quarterly** once you're above 20
 - **Immediately** after any security incident or major system change
-- **Upon any Glasswing-related CVE disclosure** that affects your stack
+- **Whenever a product you use is added to [CISA's Known Exploited Vulnerabilities list](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)**
 
 ---
 

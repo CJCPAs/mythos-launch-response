@@ -1,8 +1,12 @@
 # Phase 3: Defensive AI Scanning (Pre-Mythos)
 
+**Last Updated:** December 2026
+
 **Timeline: Start now. Use the best models you have access to.**
 
-You don't need Mythos to start scanning. Claude Opus 4.6 can find vulnerabilities - it just can't autonomously build exploits. For defensive purposes, finding is what matters.
+You don't need Mythos to start scanning. Current general models such as Claude Opus 5.6 can be used, without an application, to [review code and find vulnerabilities in source code you own](https://www.anthropic.com/news/cyber-verification-program). Their safeguards block most exploit-building and penetration-testing requests; for that work, see the [Day Zero Playbook](06-day-zero-playbook.md). For defensive purposes, finding is what matters.
+
+**Before you start:** remove live secrets from the code, get permission if the code or data belongs to a client, and have a person check every finding. A clean AI review does not mean the code is safe.
 
 ---
 
@@ -92,20 +96,27 @@ Layer these on top of AI-assisted review:
 
 ```bash
 # Static analysis for Node.js/TypeScript
-npx eslint --ext .ts,.tsx . --rule 'security/*: error'
+# Install: npm install --save-dev eslint eslint-plugin-security
+# In eslint.config.mjs:
+#   import security from "eslint-plugin-security";
+#   export default [security.configs.recommended];
+# TypeScript files also need the typescript-eslint parser (typescript-eslint.io)
+npx eslint .
 
 # Semgrep - free, pattern-based code scanning
 # Install: pip install semgrep
 semgrep --config=auto ./src
 
 # npm audit for dependency vulnerabilities
-npm audit --production --audit-level=critical
+# (--audit-level=high makes the command fail on High and Critical findings)
+npm audit --omit=dev --audit-level=high
 
 # TruffleHog for secrets in git history
-trufflehog git file://./ --only-verified
+# (verified = still working; review "unknown" and "unverified" results too)
+trufflehog git file://. --results=verified,unknown
 
 # OWASP ZAP for dynamic scanning (run against staging)
-# docker run -t owasp/zap2docker-stable zap-baseline.py -t https://your-staging-url
+# docker run -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t https://your-staging-url
 ```
 
 ---
@@ -119,8 +130,8 @@ Not every finding is critical. Prioritize by:
 3. **Medium** - Missing security headers, verbose error messages, weak rate limits. Fix within 1 week.
 4. **Low** - Informational findings, best practice violations. Schedule for next sprint.
 
-Document every finding, even ones you decide not to fix immediately. When you get Mythos access, you'll want to re-verify that your "Low" findings aren't actually exploitable.
+Document every finding, even ones you decide not to fix immediately. Re-check "Low" findings when you move to a stronger model; some may turn out to be exploitable, alone or combined.
 
 ---
 
-**Next:** [Phase 4 - Mythos Access Playbook](./04-mythos-access-playbook.md)
+**Next:** [Phase 4 - Day Zero Playbook](./06-day-zero-playbook.md)

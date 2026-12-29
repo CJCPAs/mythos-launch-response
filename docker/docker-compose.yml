@@ -1,27 +1,41 @@
 # Mythos Readiness: Isolated Scanning Environment
 #
-# Usage:
+# Usage (from the repository root). Set SCAN_TARGET to the full path of the code
+# you want to scan; if you leave it out, this repository is scanned.
+#   export SCAN_TARGET=/full/path/to/your/code
 #   docker compose -f docker/docker-compose.yml up -d scanner
 #   docker compose -f docker/docker-compose.yml exec scanner bash
+#   docker compose -f docker/docker-compose.yml down
 #
 # The scanner service has NO network access (network_mode: none).
 # Your source code is mounted read-only at /code.
+# Trivy and Grype need a vulnerability database in the mythos-cache volume first.
+# The commands are at the top of docker/Dockerfile.
 
 services:
   scanner:
+    image: mythos-scanner
     build:
       context: ..
       dockerfile: docker/Dockerfile
     volumes:
-      - ${SCAN_TARGET:-.}:/code:ro
+      - ${SCAN_TARGET:-..}:/code:ro
+      - mythos-cache:/home/scanner/.cache
     network_mode: "none"
     stdin_open: true
     tty: true
     read_only: true
     tmpfs:
       - /tmp
-      - /home/scanner
+    environment:
+      # The image is read-only, so tools keep settings in /tmp and databases in the volume
+      HOME: /tmp
+      XDG_CACHE_HOME: /home/scanner/.cache
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
+
+volumes:
+  mythos-cache:
+    name: mythos-cache

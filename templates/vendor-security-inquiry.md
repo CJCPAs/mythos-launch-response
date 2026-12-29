@@ -8,18 +8,20 @@ Copy, customize, and send to your critical vendors.
 
 Dear [Vendor Name] Security Team,
 
-In light of recent developments in AI-driven vulnerability discovery — specifically Anthropic's Claude Mythos disclosure and Project Glasswing — we are conducting a security review of our vendor relationships.
+Because AI tools now find and exploit software flaws much faster than before, we are conducting a security review of our vendor relationships.
 
 We would appreciate responses to the following:
 
-1. What is your patch cadence for critical security vulnerabilities? (Specifically: what is your target time from CVE disclosure to deployed patch?)
+1. What is your patch cadence for critical security vulnerabilities? (Specifically: what is your target time from CVE disclosure to deployed patch, and from a CISA Known Exploited Vulnerabilities (KEV) listing to deployed patch?)
 2. Do you have a vulnerability disclosure program or bug bounty?
-3. Are you participating in or benefiting from Project Glasswing or similar AI-assisted vulnerability discovery programs?
+3. Do you use AI-assisted vulnerability discovery on your own code (for example, through Anthropic's Cyber Verification Program, which absorbed Project Glasswing in October 2026, or a similar program)?
 4. What is your incident response and customer notification timeline if a breach affects our data?
-5. Do you maintain SOC 2 Type II, ISO 27001, or equivalent security certification?
+5. Do you maintain SOC 2 Type II, ISO 27001, or equivalent, and can you share the latest report?
 6. When was your last penetration test, and were all critical and high findings remediated?
 7. How is our data encrypted at rest and in transit?
 8. What is your backup and disaster recovery posture for our data?
+9. Which remote support or management tools do you use to reach our systems, are they on their latest versions, and is phishing-resistant MFA required to use them?
+10. Which AI tools and subprocessors can access our data, and what permissions do they hold?
 
 We understand this may take time to compile. A response within 30 days would be appreciated. If you have a standard security questionnaire or trust center, a link to that would also be helpful.
 
@@ -41,8 +43,8 @@ Best regards,
 ## Red Flags in Responses
 
 - Vendor doesn't have a vulnerability disclosure program
-- Patch cadence is measured in months, not days
-- No SOC 2, ISO 27001, or equivalent certification
+- Patch cadence is measured in months, not days (US federal agencies now get 3 days for many exploited flaws)
+- No SOC 2 report, ISO 27001 certificate, or equivalent (small vendors may lack one; ask what they do instead)
 - Last pentest was more than 18 months ago
 - Vague answers about encryption ("yes, we use encryption" without specifying what kind)
 - No incident response timeline committed

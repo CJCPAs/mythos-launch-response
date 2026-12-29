@@ -1,14 +1,23 @@
 # Mythos Prompt Series: Day 1 Execution Prompts
 
-**Date:** April 11, 2026 (last updated April 17, 2026)
+**Date:** April 11, 2026
+**Last Updated:** December 2026
 **Purpose:** Copy-paste prompt series for systematic vulnerability discovery with Mythos-class models
-**Adapted from:** [Anthropic Frontier Red Team methodology](https://red.anthropic.com/2026/mythos-preview/)
+**Adapted from:** [Anthropic Frontier Red Team methodology](https://www.anthropic.com/research/mythos-preview) (the prompts are our own wording)
 
 ---
 
 ## Which Model Should You Run These Against?
 
-These prompts are model-agnostic. They work with Mythos Preview (if you have it), Claude Opus 4.7 via the Cyber Verification Program (the realistic path for most SMBs — [launched April 16, 2026](https://www.anthropic.com/news/claude-opus-4-7)), or even Opus 4.6. You will get fewer findings with Opus 4.6 than with Mythos, but you will get real findings. As the SANS BugBusters webcast (April 16) put it: AI is good at finding IDOR, BOLA, race conditions, and authorization flaws — and that's true of all three model tiers.
+These prompts are model-agnostic. As of December 29, 2026:
+
+- **Start with a current general model**, such as [Claude Opus 5.6](https://platform.claude.com/docs/en/models/overview). No application is needed to [review code, patch, triage alerts, or look for vulnerabilities in source code you own](https://www.anthropic.com/news/cyber-verification-program).
+- **Claude Fable 5.2 is not the best pick here.** It is powerful and open to everyone, but Anthropic says its safeguards [will block most cybersecurity tasks](https://www.anthropic.com/claude-fable-and-mythos-5-2).
+- **For validation and exploit work** (Phase 6), apply to the [Cyber Verification Program](https://support.claude.com/articles/14604842). Defense Access covers validating vulnerabilities and is open to individuals. Exploit development and penetration testing need Red Team Access, which is for organizations only. The program includes Mythos 5.1 and 5.2.
+
+Mythos-class models find more. General models still find real problems. As the SANS BugBusters webcast (April 16) put it: AI is good at finding IDOR, BOLA, race conditions, and authorization flaws.
+
+**Check every answer.** Models make mistakes, and they do not know about vulnerabilities published after their training ended. For known CVEs, trust a scanner (npm audit, pip-audit, Trivy, OSV) or the vendor's advisory over the model.
 
 Before you run any of this, read [docs/17-industry-consensus-framework.md](17-industry-consensus-framework.md) to understand where this scan fits in the broader SANS/CSA 11-priority-action framework (this covers PA1: Point AI agents at your code).
 
@@ -23,7 +32,8 @@ These prompts are sequenced. Run them in order. Each phase builds on the previou
 - Have API access configured and tested
 - Have a clean branch ready for security patches
 - Have your team notified you're entering a security sprint
-- **If you are using Opus 4.7 via Cyber Verification Program:** confirm your application is approved. Opus 4.7 blocks high-risk cybersecurity requests by default for users outside the CVP.
+- **If you are using the Cyber Verification Program:** confirm your application is approved and turned on for your workspace. Outside the program, Claude models block high-risk cybersecurity requests by default.
+- **Only test systems you own or have written permission to test.** Remove live secrets and client data from anything you send to a model.
 
 **Important:** Replace all `[BRACKETED TEXT]` with your actual values before running.
 
@@ -31,7 +41,7 @@ These prompts are sequenced. Run them in order. Each phase builds on the previou
 
 ## Phase 0: Baseline Security Verification (Before Mythos)
 
-**Run this BEFORE you touch Mythos.** Don't waste Mythos credits finding things that a patch or a benchmark scan would catch. Get current on all the basics first.
+**Run this BEFORE any deep AI scan.** Don't spend credits finding things that a patch or a benchmark scan would catch. Get current on all the basics first.
 
 ### Prompt 0.1 — Patch and Version Currency Check
 
@@ -58,18 +68,18 @@ For each component:
 2. **What is the latest security patch available?** Compare to our version.
 3. **Are there any unpatched CVEs in our exact version?** List each with 
    severity rating.
-4. **Is our version affected by any Mythos-disclosed vulnerabilities?** 
-   Check against known Glasswing-related CVEs:
+4. **Is our version on the CISA Known Exploited Vulnerabilities list?** I have
+   pasted or attached the current KEV JSON, vendor advisories and scanner output.
+   Use those, not your training data, and say so when you cannot tell.
+   Also check these Mythos-related fixes:
    - CVE-2026-4747 (FreeBSD NFS)
-   - OpenBSD TCP SACK (pending CVE)
-   - FFmpeg H.264 (pending CVE)
-   - Linux kernel CVE-2024-47711 + chain
-   - Browser sandbox escapes (pending CVEs)
-   - TLS/AES-GCM/SSH implementation weaknesses (pending CVEs)
+   - OpenBSD 7.8 errata 025 (TCP SACK)
+   - FFmpeg 8.1 or later (H.264 and other codecs)
+   - CVE-2026-5194 (wolfSSL)
 
 Output a table:
 
-| Component | Our Version | Latest Version | Security Patches Behind | Known CVEs | Mythos-Related | Action Needed |
+| Component | Our Version | Latest Version | Security Patches Behind | Known CVEs | On KEV List | Action Needed |
 |-----------|------------|---------------|:-----------------------:|:----------:|:--------------:|--------------|
 
 Flag anything RED that needs immediate patching before we proceed.
@@ -98,17 +108,17 @@ apply to our stack):
       pod security
 
 **OWASP standards:**
-- [ ] OWASP Top 10 (2021) — are all 10 categories addressed?
-  - A01: Broken Access Control
-  - A02: Cryptographic Failures
-  - A03: Injection
-  - A04: Insecure Design
-  - A05: Security Misconfiguration
-  - A06: Vulnerable and Outdated Components
-  - A07: Identification and Authentication Failures
-  - A08: Software and Data Integrity Failures
-  - A09: Security Logging and Monitoring Failures
-  - A10: Server-Side Request Forgery
+- [ ] OWASP Top 10 (2025) — are all 10 categories addressed?
+  - A01: Broken Access Control (now includes Server-Side Request Forgery)
+  - A02: Security Misconfiguration
+  - A03: Software Supply Chain Failures
+  - A04: Cryptographic Failures
+  - A05: Injection
+  - A06: Insecure Design
+  - A07: Authentication Failures
+  - A08: Software or Data Integrity Failures
+  - A09: Security Logging and Alerting Failures
+  - A10: Mishandling of Exceptional Conditions
 - [ ] OWASP ASVS (Application Security Verification Standard) Level 1 
       minimum — are the baseline controls met?
 
@@ -143,6 +153,8 @@ At the end, give me:
 2. The top 10 most critical gaps
 3. Specific commands or configuration changes to close each gap
 ```
+
+*OWASP list: [Top 10:2025](https://owasp.org/Top10/2025/0x00_2025-Introduction/).*
 
 ### Prompt 0.3 — Credential and Access Hygiene Verification
 
@@ -259,7 +271,7 @@ For each gap found, provide:
 - [ ] Backup restore tested within last 90 days (Prompt 0.4)
 - [ ] Incident response plan documented and accessible (Prompt 0.4)
 
-**Why this gate matters:** If you have an unpatched OS, no MFA on your email, and untested backups, Mythos scanning your custom code won't save you. Attackers take the easiest path. Fix the basics first, then use Mythos for what only Mythos can find.
+**Why this gate matters:** If you have an unpatched OS, no MFA on your email, and untested backups, AI scanning of your custom code won't save you. Attackers take the easiest path. Fix the basics first, then use AI review for what patches and scanners can't find.
 
 ---
 
@@ -311,7 +323,8 @@ Analyze every dependency in this project for security risk. Go beyond known CVEs
 I want you to assess structural risk.
 
 For each dependency, evaluate:
-1. Does it have known CVEs? (check against your training data)
+1. Does it have known CVEs? (use the scanner output I attached; your training
+   data will miss recent ones)
 2. Is it actively maintained? (last release date, contributor count)
 3. Does it have a small number of maintainers? (bus factor / supply chain risk)
 4. Does it perform security-sensitive operations? (crypto, auth, parsing, network)
@@ -763,6 +776,8 @@ requirement, and your risk assessment.
 
 ### Prompt 6.1 — Finding Validation
 
+*Prompts in this phase may be refused without Cyber Verification Program access. Run them only against an isolated test copy of a system you own or have written permission to test.*
+
 Run this for EVERY finding from Phases 2-5:
 
 ```
@@ -930,8 +945,8 @@ Output:
 
 5. **Fix Critical findings immediately.** Don't wait to finish the full scan. If Prompt 2.1 finds a critical auth bypass, stop and fix it before continuing to Prompt 3.1.
 
-6. **Save your credits for what Glasswing doesn't cover.** Your custom business logic, your specific configurations, your niche third-party integrations — that's where Mythos adds value you can't get from vendor patches.
+6. **Save your credits for what vendors don't cover.** Your custom business logic, your specific configurations, your niche third-party integrations — that's where an AI review adds value you can't get from vendor patches.
 
 ---
 
-*These prompts will be updated as the Mythos model's capabilities and best practices become better understood. Contributions welcome.*
+*These prompts will be updated as models and best practices change. Contributions welcome.*

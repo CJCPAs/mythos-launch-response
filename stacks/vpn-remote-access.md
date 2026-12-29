@@ -2,7 +2,26 @@
 
 **For organizations with remote employees in the post-Mythos era.**
 
-Exposed Remote Desktop Protocol (RDP) is the single most exploited attack vector for ransomware. AI-assisted attackers will automate credential stuffing and exploit discovery against remote access services at unprecedented scale. If your remote access isn't locked down, this is your highest priority.
+Exposed Remote Desktop (RDP), unpatched VPN appliances and stolen VPN passwords are leading ways in for ransomware. In November 2026 CISA warned that attackers were using AI agent frameworks to speed up real intrusions; the tactics were familiar ones ([WaterISAC summary](https://www.waterisac.org/tlpclear-cisa-warns-of-threat-actors-using-agentic-ai-frameworks-to-accelerate-intrusions)). If your remote access isn't locked down, this is your highest priority.
+
+> **Highest-risk item for most small businesses in 2026: the firewall or VPN box itself.** Attackers have used all of the flaws below. Data: [CISA KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) as of December 28, 2026; confirm fixed versions with your vendor. This is a selection, not every entry: search the catalog for your own brand and model too.
+>
+> | Product | Exploited flaws added to KEV since April 2026 |
+> |---------|-----------------------------------------------|
+> | **Cisco ASA / FTD** | CVE-2026-131524 (Dec 16; full takeover without a login through the VPN web server; no workaround reported), CVE-2026-76418, CVE-2026-20349; Firewall Management Center (FMC) CVE-2026-20316 (ransomware), CVE-2026-20079 |
+> | **SonicWall** | SMA1000 CVE-2026-152654 (Dec 28; fixed in 12.4.3-04052, and the October hotfix is not enough: [advisory](https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024)), CVE-2026-83548 and -83549 (Sep 2), CVE-2026-15409 and -15410 (ransomware); SonicOS SSL VPN CVE-2026-19868 (MFA bypass) |
+> | **Fortinet** | FortiManager/FortiAnalyzer CVE-2026-147577, FortiWeb CVE-2026-142383, CVE-2025-25249 and CVE-2025-61624 (several products), FortiOS CVE-2025-68686, FortiMail CVE-2026-104286, FortiSandbox CVE-2026-25089 and -39808 |
+> | **Palo Alto PAN-OS** | CVE-2026-0342 (Dec 10), CVE-2026-0322, CVE-2026-0300, CVE-2026-0257 (ransomware) |
+> | **Ivanti Connect Secure** | CVE-2026-104935, CVE-2026-111357, CVE-2026-118527 |
+> | **Citrix NetScaler** | CVE-2026-19490, -88771, -88772, -88779, -8452 |
+> | **Check Point** | CVE-2026-50751 (ransomware), -85102, -93616, -123039; SmartConsole CVE-2026-16232 |
+> | **Ubiquiti UniFi OS** | CVE-2026-34908, -34909, -34910 (Jun 23) |
+> | **MikroTik RouterOS** | CVE-2026-67277, -86060, -67279 (Sep) |
+> | **Zyxel / D-Link / Synology** | GS1900 switches CVE-2026-7273; DIR-823X CVE-2025-29635; DSM CVE-2024-10441 (ransomware) |
+> | **Remote support tools** | ScreenConnect CVE-2026-84869, CVE-2024-1708; SimpleHelp CVE-2026-48558, CVE-2024-57726, -57728; BeyondTrust CVE-2026-102764; N-able N-central CVE-2026-18556, -18577, -86218. **Ask your IT provider which of these they use on your machines.** |
+>
+> **Patch, then check for compromise.** A patch does not remove an attacker who is already in. Since June 2026 CISA has marked many entries for forensic triage as well as patching. Have your IT provider review admin accounts, configuration changes and VPN logins, end all active sessions, and rotate the passwords and keys stored on the device.
+
 
 ---
 
@@ -27,9 +46,10 @@ If you need remote desktop access, it MUST go through a VPN or zero-trust soluti
 # Check if SSH is internet-facing
 nmap -p 22 your-public-ip
 
-# If open, verify password auth is disabled
-grep "PasswordAuthentication" /etc/ssh/sshd_config
-# Must show: PasswordAuthentication no
+# If open, verify password auth is disabled (run on the server; shows settings in force,
+# including files in sshd_config.d that can override the main file)
+sudo sshd -T | grep -i passwordauthentication
+# Must show: passwordauthentication no
 ```
 
 ### Rule #3: No Split Tunneling for Sensitive Work
@@ -48,16 +68,22 @@ Fast, modern, audited, minimal attack surface.
 # Server setup (Ubuntu)
 sudo apt install wireguard
 
-# Generate server keys
+# Generate server keys (umask keeps the private key readable by root only)
+umask 077
 wg genkey | tee server_private.key | wg pubkey > server_public.key
 
-# /etc/wireguard/wg0.conf
+# Allow forwarding, or connected clients will reach nothing
+echo "net.ipv4.ip_forward=1" | sudo tee /etc/sysctl.d/99-wireguard.conf && sudo sysctl --system
+```
+
+```ini
+# Server: /etc/wireguard/wg0.conf
 [Interface]
 Address = 10.0.0.1/24
 ListenPort = 51820
 PrivateKey = <server_private_key>
 
-# Enable IP forwarding
+# Forwarding and NAT rules. Replace eth0 with your server's network interface (see: ip route)
 PostUp = iptables -A FORWARD -i wg0 -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 PostDown = iptables -D FORWARD -i wg0 -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
 
@@ -67,17 +93,17 @@ PublicKey = <client_public_key>
 AllowedIPs = 10.0.0.2/32
 ```
 
-```bash
+```ini
 # Client config
 [Interface]
 Address = 10.0.0.2/32
 PrivateKey = <client_private_key>
-DNS = 1.1.1.3  # Cloudflare malware-blocking DNS
+DNS = 1.1.1.2  # Cloudflare malware-blocking DNS
 
 [Peer]
 PublicKey = <server_public_key>
 Endpoint = your-server-ip:51820
-AllowedIPs = 0.0.0.0/0  # Route ALL traffic through VPN (no split tunnel)
+AllowedIPs = 0.0.0.0/0, ::/0  # Route ALL traffic through VPN (no split tunnel, no IPv6 leak)
 PersistentKeepalive = 25
 ```
 
@@ -95,7 +121,8 @@ Zero-config WireGuard mesh. Easiest to deploy and manage.
 - [ ] MFA enforced through your identity provider
 - [ ] ACLs configured — not everyone needs access to everything
   ```json
-  // tailscale ACL policy
+  // tailscale ACL policy (outline: define the groups and hosts used here in
+  // "groups" and "hosts", or the policy will not save)
   {
     "acls": [
       // All employees can reach the file server
@@ -122,9 +149,8 @@ Older but functional. If you're already running OpenVPN:
 - [ ] **tls-auth or tls-crypt enabled** (adds HMAC to prevent DoS and fingerprinting)
 - [ ] **Compression disabled** (VORACLE attack vector)
   ```
-  # In server.conf:
-  compress stub
-  push "compress stub"
+  # In server.conf: delete any comp-lzo or compress lines (server AND clients), then add:
+  allow-compression no
   ```
 - [ ] **Each user has their own certificate** (no shared certs)
 - [ ] **Server certificate renewed before expiry**
@@ -136,7 +162,7 @@ Older but functional. If you're already running OpenVPN:
 | **PPTP** | Broken encryption. Crackable in hours. Never use. |
 | **L2TP/IPSec with pre-shared key** | Weak if PSK is reused or guessable. Certificate-based IPSec is acceptable. |
 | **Free VPN services** | They see all your traffic. You are the product. |
-| **TeamViewer / AnyDesk as VPN replacement** | Not designed as security boundaries. Fine for support sessions, not as persistent remote access. |
+| **TeamViewer / AnyDesk as VPN replacement** | Not designed as security boundaries. Fine for support sessions, not as persistent remote access. If you or your IT provider use any remote support tool, keep it patched: several are in the table above. |
 | **Exposed RDP with "strong passwords"** | Passwords alone are not enough. Credential stuffing and brute force are automated. |
 
 ---
@@ -148,9 +174,11 @@ For organizations ready to move beyond traditional VPN:
 | Solution | Cost | Notes |
 |----------|------|-------|
 | **Cloudflare Access** | Free (up to 50 users) | Application-level access, identity-aware, no network-level VPN needed |
-| **Tailscale** | Free (up to 3 users), $6/user/mo | WireGuard mesh with identity and ACLs |
-| **Twingate** | Free (up to 5 users), $5/user/mo | Application-level ZTNA |
+| **Tailscale** | Free (up to 6 users, **non-commercial use only**); Standard $8/user/mo | WireGuard mesh with identity and ACLs |
+| **Twingate** | Free (up to 5 users, commercial use allowed); Teams $5/user/mo | Application-level ZTNA |
 | **Zscaler Private Access** | Enterprise pricing | Full ZTNA for larger orgs |
+
+Prices as of December 2026, from secondary sources; confirm with each vendor.
 
 Zero Trust approach:
 - No implicit trust from being "on the network"
@@ -227,21 +255,25 @@ If employees use personal devices:
 ## 6. SSH Access (For IT/Dev Teams)
 
 ```bash
-# /etc/ssh/sshd_config — hardened configuration
-Port 22                          # Consider non-standard port to reduce noise
-PermitRootLogin no               # Never allow root SSH
-PasswordAuthentication no        # Key-only authentication
+# /etc/ssh/sshd_config.d/00-hardening.conf (or /etc/ssh/sshd_config on older systems)
+# Confirm your key login works BEFORE turning passwords off.
+PermitRootLogin no
+# Key-only authentication
+PasswordAuthentication no
 PubkeyAuthentication yes
 MaxAuthTries 3
 ClientAliveInterval 300
 ClientAliveCountMax 2
-AllowUsers your-username         # Whitelist specific users
+# List every account that needs SSH; anyone not listed is locked out
+AllowUsers your-username
 X11Forwarding no
+# "no" also breaks SSH tunnels and tools such as VS Code Remote
 AllowTcpForwarding no
 AllowAgentForwarding no
 
-# Restart SSH after changes
-sudo systemctl restart sshd
+# Check, then restart ("ssh" on Debian/Ubuntu, "sshd" on RHEL family).
+# Keep this session open and test a NEW login before closing it.
+sudo sshd -t && { sudo systemctl restart ssh || sudo systemctl restart sshd; }
 ```
 
 - [ ] **SSH keys, not passwords** — disable password authentication entirely
@@ -250,7 +282,7 @@ sudo systemctl restart sshd
 - [ ] **Old keys removed** when employees leave
   ```bash
   # Audit authorized keys for all users
-  find /home -name "authorized_keys" -exec echo "=== {} ===" \; -exec cat {} \;
+  sudo find /home /root -name "authorized_keys" -exec echo "=== {} ===" \; -exec cat {} \;
   ```
 - [ ] **fail2ban or similar** installed to block brute force attempts
 - [ ] **SSH accessible only through VPN** if possible (not directly internet-facing)
@@ -270,18 +302,18 @@ sudo systemctl restart sshd
 
 ## 8. Mythos-Specific Concerns
 
-VPN software itself is a target. Mythos-class scanning will likely find vulnerabilities in:
+VPN software itself is a target, as the table at the top shows. AI-assisted scanning will keep finding flaws in:
 
 - VPN server software (OpenVPN, WireGuard, IPSec implementations)
 - VPN client software
-- SSL/TLS libraries used by VPN connections (Mythos found TLS implementation weaknesses)
+- SSL/TLS libraries used by VPN connections (Anthropic's [May 2026 update](https://www.anthropic.com/research/glasswing-initial-update) names wolfSSL CVE-2026-5194)
 - Authentication protocols
 
 **Defense:**
 - Keep VPN software updated (auto-update if possible)
 - Use WireGuard or Tailscale (minimal codebase = smaller attack surface)
 - Monitor for vendor security advisories
-- Have a plan to switch VPN solutions if a critical vuln is found in yours
+- Have a plan to switch the VPN off, or to another product, when a flaw is being exploited and no patch exists
 
 ---
 
@@ -290,5 +322,5 @@ VPN software itself is a target. Mythos-class scanning will likely find vulnerab
 1. Run `nmap -p 3389 your-public-ip` from outside your network — is RDP exposed?
 2. Run `nmap -p 22 your-public-ip` — is SSH exposed with password auth?
 3. If either is exposed, fix it TODAY — this is your highest-risk item
-4. If you don't have a VPN, set up Tailscale (free for up to 3 users, takes 15 minutes)
+4. If you have a VPN or firewall appliance, compare it with the table at the top. If you have no VPN, look at Cloudflare Access (free to 50 users), Twingate (free to 5) or Tailscale (business use needs a paid plan)
 5. Audit who has VPN access — remove anyone who shouldn't

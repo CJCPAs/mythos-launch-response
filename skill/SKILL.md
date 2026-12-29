@@ -7,15 +7,21 @@ description: Mythos cybersecurity readiness and response execution engine. Use w
 
 Two-mode security orchestration skill for the post-Mythos threat landscape.
 
-**Mode A — Pre-Mythos Readiness:** Walk through baseline verification, stack hardening, and scanning with current tools to prepare for Mythos-class access.
+**Mode A — Pre-Mythos Readiness:** Walk through baseline verification, stack hardening, and scanning with current tools. Useful on its own; most organizations never need Mythos access.
 
-**Mode B — Day 1 Response:** Execute the 19-prompt Mythos scanning series with auto-filled stack context, finding aggregation, triage, and remediation tracking.
+**Mode B — Day 1 Response:** Execute the 19-prompt Mythos scanning series (with Mythos or a current generally available model) with auto-filled stack context, finding aggregation, triage, and remediation tracking.
 
 ## Step 0: Determine Mode and Collect Context
 
 Ask the user:
 
-> Are you preparing for Mythos (readiness mode), or do you have access and are ready to scan (Day 1 mode)?
+> Do you want to check and fix the basics (readiness mode), or are you ready to run AI scanning on code you own (Day 1 mode)?
+
+If the user asks about access, tell them (as of December 29, 2026):
+- Mythos 5.2 is limited to approved applicants (organizations or individuals). Mythos Preview has been deprecated since June 9, 2026.
+- Generally available models (Opus 5.6, Sonnet 5.6, Fable 5.2) can review the user's own code now. Cyber safeguards may block exploit-writing requests.
+- Defenders, including individuals, can apply for Defense Access under Anthropic's Cyber Verification Program: https://support.claude.com/articles/14604842
+- Offers of "Mythos access" from resellers or chat groups are not legitimate.
 
 Then collect stack context (used across all phases):
 
@@ -56,9 +62,11 @@ Based on `STACK_CONTEXT`, read ONLY the relevant references:
 | Network equipment | `references/stack-network.md` |
 | Handles passwords/banking/credentials | `references/stack-credentials.md` |
 
+If the user prepares tax returns or runs an accounting firm, tell them the FTC Safeguards Rule probably applies and point them to the tax-firm page: https://github.com/CJCPAs/mythos-launch-response/blob/master/docs/20-tax-and-accounting-firms.md. Do not give legal advice.
+
 ## Step 2: Create Progress Tracker
 
-Create a TodoWrite checklist personalized to the user's stack. Only include items relevant to their environment.
+Create a task-list checklist (TaskCreate/TaskUpdate, or TodoWrite in older versions) personalized to the user's stack. Only include items relevant to their environment.
 
 ### Mode A (Readiness) Checklist Template:
 
@@ -139,6 +147,8 @@ For each check:
 
 **Completion gate:** Do NOT proceed to Phase 1 until all Phase 0 CRITICAL items pass.
 
+**Active compromise overrides everything:** if any check shows signs of an attacker, stop, tell the user to call their incident response contact or insurer, and preserve evidence.
+
 ## Step 4: Execute Stack Hardening (Mode A) or Scanning (Mode B)
 
 ### Mode A: Walk through each loaded stack reference interactively
@@ -147,7 +157,7 @@ For each stack guide:
 1. Present the checklist items one section at a time
 2. Provide exact commands, configurations, or admin console paths
 3. Wait for user confirmation before marking complete
-4. Track progress in TodoWrite
+4. Track progress in the task list
 
 ### Mode B: Execute the 19-prompt series
 
@@ -156,7 +166,7 @@ For each prompt in the series:
 2. Present the filled prompt to the user (or run directly if in Claude Code with the codebase)
 3. Collect findings
 4. Add each finding to a running findings list with severity
-5. After each prompt completes, update TodoWrite progress
+5. After each prompt completes, update the task list
 
 ## Step 5: Finding Aggregation (Mode B)
 
@@ -169,7 +179,7 @@ After scanning phases complete, aggregate all findings:
 | # | Finding | System | Prompt | Exploitability |
 |---|---------|--------|--------|---------------|
 
-## HIGH (Fix within 48 hours)
+## HIGH (Fix within 48 hours; anything in CISA KEV and internet-facing goes in CRITICAL)
 | # | Finding | System | Prompt | Exploitability |
 |---|---------|--------|--------|---------------|
 
@@ -243,15 +253,16 @@ When available in the environment, use these tools at the specified phases:
 
 | Phase | Skill | Purpose |
 |-------|-------|---------|
-| 0 | `/securityinsecure-defaults` | Detect fail-open defaults |
-| 1 | `/securityaudit-prep-assistant` | Prepare codebase for review |
-| 1-5 | `/securityfind-bugs` | Find bugs in code |
-| 1-5 | `/securitysecurity-review` | Full security review |
-| 1-5 | `/securitycodeql` | Deep data flow analysis |
-| 1-5 | `/semgrep` | Static analysis |
-| 6 | `/securityfp-check` | Validate findings |
-| 6 | `/securityvariant-analysis` | Find similar bugs |
-| 7 | `/securitydifferential-review` | Review patches |
+| 0 | `insecure-defaults` | Detect fail-open defaults |
+| 0-1 | `supply-chain-risk-auditor` | Audit dependencies |
+| 1 | `audit-context-building` | Understand the codebase before looking for bugs |
+| 1-5 | `static-analysis` | CodeQL and Semgrep analysis |
+| 1-5 | `sharp-edges` | Find error-prone APIs and dangerous configurations |
+| 6 | `fp-check` | Validate findings |
+| 6 | `variant-analysis` | Find similar bugs |
+| 7 | `differential-review` | Review patches |
+
+These are plugin names in the [Trail of Bits marketplace](https://github.com/trailofbits/skills): run `/plugin marketplace add trailofbits/skills`, then pick from `/plugin`. Claude Code also has a built-in `/security-review` for pending changes. Names change; use what is installed.
 
 ### Audit Scripts (Phase 0)
 If the mythos-launch-response repo is cloned locally:
@@ -259,6 +270,9 @@ If the mythos-launch-response repo is cloned locally:
 - Linux: `sudo bash scripts/audit-linux.sh`
 - Network: `bash scripts/audit-network.sh [IP] [DOMAIN]`
 - Dependencies: `bash scripts/audit-dependencies.sh [PROJECT_PATH]`
+- Exploited flaws: `bash scripts/check-cisa-kev.sh [VENDOR]`
+
+Scan only systems the user owns or has written permission to test. Run the network scan from outside the office network.
 
 ## Safety Boundaries
 
@@ -267,4 +281,4 @@ If the mythos-launch-response repo is cloned locally:
 3. **Never store or display credentials.** Audit their existence, not their values.
 4. **Never run exploits outside isolated containers.**
 5. **Stop and escalate** if you discover evidence of active compromise — do not continue scanning.
-6. **Track credit spend** if using Mythos API — alert the user at 50% and 80% of budget.
+6. **Track API spend** when scanning through a paid API — alert the user at 50% and 80% of budget.
