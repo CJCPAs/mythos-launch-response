@@ -3,7 +3,7 @@
 **Last Updated:** December 2026
 **Audience:** Tax preparers, CPA firms, bookkeepers and enrolled agents, including sole practitioners
 
-*This is general education, not legal advice. We worked from search summaries of the FTC and IRS pages linked below because we could not open those pages during this update. Read them yourself, and ask your attorney how they apply to you.*
+*This is general education, not legal advice. We checked the IRS pages linked below in December 2026. We could not open the FTC pages and worked from summaries of them. Read them yourself, and ask your attorney how they apply to you.*
 
 ---
 
