@@ -1,5 +1,7 @@
 # Phase 5: Continuous Defense
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Last Updated:** December 2026
 
 **Timeline: Permanent. This is the new normal.**

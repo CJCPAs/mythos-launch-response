@@ -1,5 +1,7 @@
 # Pre-Access Patch Strategy: Riding the Glasswing Wave
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Date:** April 11, 2026
 **Last Updated:** December 2026
 **Audience:** IT teams at organizations that rely on vendor patches (most of us)

@@ -1,5 +1,7 @@
 # Network Equipment Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For organizations managing routers, firewalls, switches, and access points in the post-Mythos era.**
 
 Network equipment is the forgotten attack surface. It runs 24/7, rarely gets updated, often has default passwords, and sits between your business and the internet. Cisco and Palo Alto Networks were Glasswing founding partners, but the table below shows that did not stop attacks on their products. And the router in your office closet with the 4-year-old firmware and admin/admin credentials is on you.

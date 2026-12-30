@@ -1,5 +1,7 @@
 # Next.js + Vercel Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For teams deploying Next.js applications on Vercel in the post-Mythos era.**
 
 > **Check your version first (as of 29 December 2026)**

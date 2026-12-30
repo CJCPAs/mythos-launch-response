@@ -1,5 +1,7 @@
 # Sources and References
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Last Updated:** December 2026
 **Total sources:** 100+
 

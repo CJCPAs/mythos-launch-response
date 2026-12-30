@@ -1,5 +1,7 @@
 # Threat Landscape Shift: Before and After Mythos
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Date:** April 11, 2026
 **Last Updated:** December 2026
 **Audience:** Business leaders, IT directors, security strategists

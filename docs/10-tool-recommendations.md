@@ -1,5 +1,7 @@
 # Tool Recommendations
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Honest assessments. No sponsorships. No affiliate links.**
 
 **Last Updated:** December 2026. Prices marked † were rechecked in December 2026 from secondary sources; the rest are April 2026 estimates. Confirm every price with the vendor before you buy.

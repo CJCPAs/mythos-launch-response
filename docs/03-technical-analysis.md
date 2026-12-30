@@ -1,5 +1,7 @@
 # Technical Analysis: Claude Mythos Capabilities and Discovered Vulnerabilities
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Date:** April 11, 2026
 **Last Updated:** December 2026
 **Audience:** IT staff, security teams, and technical decision makers

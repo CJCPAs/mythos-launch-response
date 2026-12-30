@@ -1,5 +1,7 @@
 # VPN and Remote Access Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For organizations with remote employees in the post-Mythos era.**
 
 Exposed Remote Desktop (RDP), unpatched VPN appliances and stolen VPN passwords are leading ways in for ransomware. In November 2026 CISA warned that attackers were using AI agent frameworks to speed up real intrusions; the tactics were familiar ones ([WaterISAC summary](https://www.waterisac.org/tlpclear-cisa-warns-of-threat-actors-using-agentic-ai-frameworks-to-accelerate-intrusions)). If your remote access isn't locked down, this is your highest priority.

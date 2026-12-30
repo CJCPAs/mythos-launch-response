@@ -1,5 +1,7 @@
 # Day Zero Playbook: When You Get Mythos-Class Access
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Date:** April 11, 2026
 **Last Updated:** December 2026
 **Audience:** Organizations preparing for access to Mythos-class vulnerability discovery tools

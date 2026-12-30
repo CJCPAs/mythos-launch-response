@@ -1,5 +1,7 @@
 # AI Tooling Supply Chain Safety
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Trojanized AI coding tools and compromised AI SaaS integrations are already being used to breach major platforms.**
 
 **Last Updated:** December 2026

@@ -1,5 +1,7 @@
 # Phase 2: Patch Wave Monitoring
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Last Updated:** December 2026
 
 **Timeline: Ongoing, with no end date.**

@@ -33,6 +33,16 @@
 >
 > **Security is a shared responsibility.** No single resource — including this one — can make your organization fully secure. Security requires ongoing effort, professional guidance, and continuous adaptation to new threats.
 >
+> **No Professional Relationship:** Reading, downloading, or using this repository, opening an issue, or suggesting a change does not create a client, attorney-client, or any other professional relationship with the authors, contributors, or any firm associated with them. Replies to issues are general information too. Professional services are provided only under a signed engagement letter. That letter governs those services, and nothing here changes it.
+>
+> **No Warranty:** This repository, including its scripts, prompts, configurations, and templates, is provided **"AS IS" and "AS AVAILABLE," WITHOUT WARRANTY OF ANY KIND**, express or implied, including any implied warranty of merchantability, fitness for a particular purpose, accuracy, or non-infringement.
+>
+> **Limitation of Liability:** **TO THE FULLEST EXTENT PERMITTED BY LAW, THE AUTHORS, CONTRIBUTORS, PUBLISHERS, AND ANY FIRM OR ORGANIZATION ASSOCIATED WITH THEM ARE NOT LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR ANY LOST PROFITS, LOST DATA, SECURITY INCIDENTS, OR BUSINESS INTERRUPTION, ARISING FROM THIS REPOSITORY OR ITS USE. THIS APPLIES WHATEVER THE LEGAL THEORY, INCLUDING NEGLIGENCE**, and even if they were told such damages were possible. Some places do not allow some of these limits, so part of this may not apply to you. If one part cannot be enforced, the rest still applies.
+>
+> **Only scan systems you own or have written permission to test.** Scanning other systems may be illegal.
+>
+> **Do Not Post Confidential Information:** Issues and pull requests can be read by others. Do not include client data, personal information, or login details, or unpatched vulnerabilities in your own systems. Nothing you post here is confidential or privileged.
+>
 > **By using this repository, you acknowledge these limitations and agree to take full responsibility for any actions you take based on its contents.**
 
 ---

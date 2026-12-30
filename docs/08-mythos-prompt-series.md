@@ -1,5 +1,7 @@
 # Mythos Prompt Series: Day 1 Execution Prompts
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Date:** April 11, 2026
 **Last Updated:** December 2026
 **Purpose:** Copy-paste prompt series for systematic vulnerability discovery with Mythos-class models

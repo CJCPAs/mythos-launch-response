@@ -1,5 +1,7 @@
 # Security Self-Assessment Scorecard
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **How ready is your organization for the post-Mythos threat landscape?**
 
 **Last Updated:** December 2026

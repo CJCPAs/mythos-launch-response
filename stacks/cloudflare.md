@@ -1,5 +1,7 @@
 # Cloudflare Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For teams using Cloudflare WAF, Zero Trust, and DNS in the post-Mythos era.**
 
 ---

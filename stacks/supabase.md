@@ -1,5 +1,7 @@
 # Supabase Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For teams using Supabase in the post-Mythos era.**
 
 Supabase is built on PostgreSQL, PostgREST, GoTrue, and Realtime. Each layer has its own attack surface. This guide covers hardening specific to Supabase deployments.

@@ -1,5 +1,7 @@
 # Windows Workstation Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For organizations managing Windows desktops and laptops in the post-Mythos era.**
 
 This is the machine your employees sit at every day. It runs their email, their browser, their accounting software, and their files. If an attacker owns a workstation, they own everything that employee can access — and from there they move laterally across your network.

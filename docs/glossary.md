@@ -1,5 +1,7 @@
 # Glossary
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 Technical terms used in this repo, explained in plain English.
 
 ---

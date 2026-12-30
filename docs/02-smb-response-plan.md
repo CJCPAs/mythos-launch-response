@@ -1,5 +1,7 @@
 # SMALL BUSINESS RESPONSE PLAN: THE POST-MYTHOS THREAT LANDSCAPE
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Date:** April 11, 2026
 **Last Updated:** December 2026
 **Prepared by:** [mythos-launch-response](https://github.com/CJCPAs/mythos-launch-response) community

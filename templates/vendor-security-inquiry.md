@@ -49,3 +49,7 @@ Best regards,
 - Vague answers about encryption ("yes, we use encryption" without specifying what kind)
 - No incident response timeline committed
 - No response at all within 30 days
+
+---
+
+*Template only, provided "as is." It is not professional or legal advice and may not meet the rules that apply to you. Adapt it and have a qualified professional review it. See the [full disclaimer](../README.md). Remove this line from your own copy.*

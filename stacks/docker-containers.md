@@ -1,5 +1,7 @@
 # Docker and Container Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For teams running containerized applications in the post-Mythos era.**
 
 Containers are not security boundaries by default. A misconfigured container is just a fancy way to run vulnerable software with a false sense of isolation. Containers share the host's kernel, so one kernel flaw can undo the isolation.

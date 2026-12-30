@@ -1,5 +1,7 @@
 # Immediate Patches: Known Mythos-Discovered CVEs
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Last Updated:** December 2026
 
 This page has two parts: what to patch first as of December 29, 2026, and the two vulnerabilities from the original April announcement. For the wider picture, see [what changed from April to December](19-what-changed-april-december-2026.md).

@@ -1,5 +1,7 @@
 # The Mythos Threat: What Every Business Needs to Know Right Now
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 *If you read nothing else in this repo, read this page.*
 
 **Last Updated:** December 2026

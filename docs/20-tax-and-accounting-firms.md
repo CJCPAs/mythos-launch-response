@@ -1,5 +1,7 @@
 # Tax and Accounting Firms: Security Rules and a Filing-Season Checklist
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Last Updated:** December 2026
 **Audience:** Tax preparers, CPA firms, bookkeepers and enrolled agents, including sole practitioners
 

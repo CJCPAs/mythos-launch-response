@@ -1,5 +1,7 @@
 # Tools and Skills Reference
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **The main tools referenced in this repo, organized by when to use them.**
 
 **Last Updated:** December 2026

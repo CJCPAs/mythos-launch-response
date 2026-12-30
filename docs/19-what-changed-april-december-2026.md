@@ -1,5 +1,7 @@
 # What Changed, April to December 2026
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Last Updated:** December 2026
 
 *For readers who used this repo in April and want to know what is different. It covers events to December 29, 2026.*

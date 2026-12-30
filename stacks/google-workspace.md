@@ -1,5 +1,7 @@
 # Google Workspace Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For organizations using Google Workspace for email, files, and identity in the post-Mythos era.**
 
 Google Workspace (formerly G Suite) runs email, docs, and identity for millions of small businesses. Google was a Project Glasswing founding partner, so its own code has been scanned. But your configuration is on you.

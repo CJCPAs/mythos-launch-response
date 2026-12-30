@@ -1,5 +1,7 @@
 # Linux Server Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For teams running Linux servers (VPS, dedicated, cloud instances) in the post-Mythos era.**
 
 ---

@@ -1,5 +1,7 @@
 # AWS Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For organizations running infrastructure on AWS in the post-Mythos era.**
 
 AWS was a Project Glasswing founding partner, so its own code has been scanned. But your IAM policies, security groups, S3 buckets, and configurations are your responsibility.

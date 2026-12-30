@@ -1,5 +1,7 @@
 # Project Glasswing Dossier
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Date:** April 11, 2026
 **Last Updated:** December 2026
 **Source confidence:** HIGH (primary sources: Anthropic official, major tech press, government reporting)

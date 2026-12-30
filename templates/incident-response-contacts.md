@@ -79,3 +79,7 @@ If you suspect a breach, do these in order:
 *Legal deadlines above are a starting point as of December 2026. Have your attorney confirm which apply to you.*
 
 *Fill this out now, while nothing is happening. The worst time to look up your insurance policy number is during a breach.*
+
+---
+
+*Template only, provided "as is." It is not professional or legal advice and may not meet the rules that apply to you. Adapt it and have a qualified professional review it. See the [full disclaimer](../README.md). Remove this line from your own copy.*

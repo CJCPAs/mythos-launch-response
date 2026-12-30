@@ -1,5 +1,7 @@
 # WordPress Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For organizations running WordPress sites in the post-Mythos era.**
 
 WordPress powers roughly 40% of the web. It's also one of the most targeted platforms — plugins, themes, and core all present attack surface. In the second half of 2026 WordPress **core** and **PHP** were both exploited, so updating plugins alone is not enough.

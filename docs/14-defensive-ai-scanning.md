@@ -1,5 +1,7 @@
 # Phase 3: Defensive AI Scanning (Pre-Mythos)
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Last Updated:** December 2026
 
 **Timeline: Start now. Use the best models you have access to.**

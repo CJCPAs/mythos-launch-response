@@ -1,5 +1,7 @@
 # Microsoft 365 / Entra ID (formerly Azure AD) Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For organizations using Microsoft 365 for email, files, and identity in the post-Mythos era.**
 
 Microsoft 365 is the front door to most small businesses. If an attacker owns your M365 tenant, they own your email, your files, your contacts, and your identity. Harden it.

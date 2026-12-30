@@ -1,5 +1,7 @@
 # Credential Security: Passwords, MFA, Banking, and Account Protection
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **The #1 thing you can do to protect your business. Before anything else, do this.**
 
 If an attacker gets your password, they get your account. If they get your email password, they get EVERY account (via password resets). If they get your banking credentials, they get your money. Mythos-class AI makes credential attacks cheaper and faster. This guide makes you harder to crack.
