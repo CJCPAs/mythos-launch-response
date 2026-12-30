@@ -1,9 +1,14 @@
 # Technical Analysis: Claude Mythos Capabilities and Discovered Vulnerabilities
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Date:** April 11, 2026
+**Last Updated:** December 2026
 **Audience:** IT staff, security teams, and technical decision makers
 
 ---
+
+*Sections 1 and 2 describe Claude Mythos Preview as disclosed in April 2026 ([Anthropic's write-up](https://www.anthropic.com/research/mythos-preview)). That model was deprecated on June 9, 2026. For what has changed since, see [the intelligence brief](00-intelligence-brief.md#where-things-stand-december-29-2026).*
 
 ## 1. How Mythos Finds Vulnerabilities
 
@@ -19,7 +24,7 @@ Anthropic's red team used a standardized agentic scaffold:
 8. Develops working exploit if bug confirmed
 9. Secondary verification agent filters for genuine critical findings
 
-**Key insight:** Mythos operates like a senior security researcher doing manual code audit — but at machine speed across millions of lines, without fatigue, at $50-$2,000 per finding.
+**Key insight:** Mythos operates like a senior security researcher doing manual code audit — but at machine speed across millions of lines, without fatigue. Published costs vary: under $20,000 for about 1,000 runs on OpenBSD, roughly $10,000 for several hundred runs on FFmpeg, and under $2,000 for one Linux exploit chain ([Anthropic](https://www.anthropic.com/research/mythos-preview)).
 
 ### Accuracy
 
@@ -37,10 +42,11 @@ Anthropic's red team used a standardized agentic scaffold:
 
 | Field | Detail |
 |-------|--------|
-| **System** | FreeBSD — any host running NFS |
+| **System** | FreeBSD — NFS servers with the `kgssapi.ko` kernel module loaded |
 | **Age** | 17 years |
 | **Type** | Stack buffer overflow |
-| **Impact** | Unauthenticated remote root access |
+| **Impact** | Remote root access. Anthropic [says no login is needed](https://www.anthropic.com/research/mythos-preview); FreeBSD's own advisory [says both "an authenticated user" and that no authentication is needed](https://bsdsec.net/articles/freebsd-security-advisory-freebsd-sa-26-08-rpcsec_gss). Plan for the worse case |
+| **Fixed in** | 13.5-p11, 14.3-p10, 14.4-p1, 15.0-p5 ([FreeBSD-SA-26:08](https://bsdsec.net/articles/freebsd-security-advisory-freebsd-sa-26-08-rpcsec_gss), March 26, 2026) |
 | **Exploit** | 20-gadget ROP chain split across 6 sequential RPC packets |
 | **Discovery** | Fully autonomous — no human intervention after initial prompt |
 
@@ -53,8 +59,8 @@ The exploit chains 20 ROP gadgets across 6 sequential RPC packets, implying the 
 | **System** | OpenBSD — all versions (27 years of exposure) |
 | **Type** | Signed integer overflow in TCP sequence number handling |
 | **Impact** | Remote DoS (crash any OpenBSD host) |
-| **Cost** | ~$50 per discovery across 1,000 runs |
-| **Status** | Patched |
+| **Cost** | Under $20,000 for about 1,000 runs, which also found several dozen other issues. (The single successful run cost under $50, a figure Anthropic says only makes sense in hindsight) |
+| **Status** | Patched (OpenBSD 7.8 errata 025, March 25, 2026) |
 
 OpenBSD is considered one of the most security-hardened operating systems in existence. Mythos found a bug its expert human auditors missed for 27 years.
 
@@ -66,10 +72,11 @@ OpenBSD is considered one of the most security-hardened operating systems in exi
 | **Age** | 16 years |
 | **Type** | Out-of-bounds heap write |
 | **Trigger** | Value 65535 used as both sentinel and legitimate data |
+| **Status** | Anthropic did not rate this bug critical. Three of its FFmpeg findings were [fixed in FFmpeg 8.1](https://www.anthropic.com/research/mythos-preview) |
 
 Automated fuzzing tools tested this code path 5 million times and never found this bug. Mythos found it because it understood the semantic relationship between the sentinel value and the H.264 specification — a logic bug, not a simple memory error.
 
-**Impact:** FFmpeg is embedded in countless applications. Any software that processes video or audio may be affected.
+**Impact:** FFmpeg is embedded in many applications. Software that processes H.264 video may be affected, so update media tools along with everything else.
 
 ### Linux Kernel Privilege Escalation Chain
 
@@ -88,26 +95,28 @@ Demonstrated KASLR bypass, heap spray, page table manipulation, and 1-bit kernel
 
 | Field | Detail |
 |-------|--------|
-| **Systems** | All major browsers (specifics classified) |
+| **Systems** | Browser not named (details withheld until patched) |
 | **Chain** | 4 vulnerabilities: JIT bug → heap spray → renderer escape → OS sandbox escape |
 | **Impact** | Full system compromise from visiting a web page |
 
 ### Cryptographic Weaknesses
 
-TLS, AES-GCM, and SSH implementation weaknesses identified. These are flaws in specific software implementations, NOT breaks in the underlying algorithms.
+TLS, AES-GCM, and SSH implementation weaknesses identified. These are flaws in specific software implementations, NOT breaks in the underlying algorithms. One example has since been published: a certificate-forgery flaw in wolfSSL, [CVE-2026-5194, now patched](https://www.anthropic.com/research/glasswing-initial-update).
 
 ---
 
 ## 3. Attack Economics Comparison
 
+*The figures in both tables below are rough estimates by the authors, except where Anthropic published a number. Do not quote them as measured data.*
+
 ### Cost Per Vulnerability
 
-| Attack Type | Pre-Mythos Cost | Post-Mythos Cost | Reduction |
-|------------|-----------------|------------------|-----------|
-| Zero-day discovery (OS) | $100,000 - $2,500,000 | $50 - $20,000 | 99%+ |
-| Exploit development (kernel) | $50,000 - $500,000 | $1,000 - $2,000 | 97-99% |
-| Browser full chain | $500,000 - $2,000,000 | Under $10,000 (est.) | 98%+ |
-| Pentest-grade assessment | $20,000 - $120,000 | $1,000 - $5,000 | 90-95% |
+| Attack Type | Pre-Mythos Cost (est.) | Post-Mythos Cost |
+|------------|-----------------|------------------|
+| Zero-day discovery (OS) | $100,000 - $2,500,000 | Under $20,000 per search campaign (Anthropic, OpenBSD) |
+| Exploit development (kernel) | $50,000 - $500,000 | Under $1,000 to under $2,000 (Anthropic, two Linux examples) |
+| Browser full chain | $500,000 - $2,000,000 | Under $10,000 (est.) |
+| Pentest-grade assessment | $20,000 - $120,000 | $1,000 - $5,000 (est.) |
 
 ### Timeline Compression
 
@@ -121,6 +130,8 @@ TLS, AES-GCM, and SSH implementation weaknesses identified. These are flaws in s
 
 ## 4. Mythos vs. Existing Open Models (AISLE Research)
 
+*The table is the April 2026 picture. The update below it matters more.*
+
 | Benchmark | Mythos | Open Models | Gap |
 |-----------|--------|-------------|-----|
 | FreeBSD NFS detection | Yes | 8 of 8 detected (incl. 3.6B parameter model) | Minimal |
@@ -129,7 +140,9 @@ TLS, AES-GCM, and SSH implementation weaknesses identified. These are flaws in s
 | Full autonomous exploitation | Yes | Not demonstrated | Large |
 | Multi-vulnerability chaining | Yes (4+ chains) | Not demonstrated | Large |
 
-**Takeaway:** Detection is broadly accessible now. Full autonomous exploitation is still a gap — but narrowing.
+**December 2026 update:** The exploitation gap has largely closed in testing. On December 8 the UK AI Security Institute reported that the open-weight model Kimi K3.1 Pro [performed comparably to Mythos 5](https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges) on its new cyber ranges: on one range it finished 3 of 10 attempts, against 2 of 10 for Mythos 5. It refused none of the tasks. Limits: few attempts, no active defenders, and no claim that it can breach a well-defended network.
+
+**Takeaway:** Assume attackers can get both detection and exploitation help from freely downloadable models.
 
 ---
 
@@ -139,8 +152,8 @@ TLS, AES-GCM, and SSH implementation weaknesses identified. These are flaws in s
 
 | Technology | Purpose | Why Now |
 |-----------|---------|---------|
-| **EDR** | Behavioral detection of novel attacks | Signature-based AV cannot detect zero-days |
-| **MFA** | Prevent credential-based access | Auth bypasses are a Mythos specialty |
+| **EDR** | Behavioral detection of novel attacks | Signature-based AV often misses new attacks |
+| **MFA** (phishing-resistant for admins) | Prevent credential-based access | Stolen passwords stay useful to attackers however fast you patch |
 | **Automated patching** | Reduce time-to-patch | N-day exploitation windows collapse to hours |
 | **Network segmentation** | Limit lateral movement | Compensating control when exploitation succeeds |
 | **Encrypted air-gapped backups** | Ransomware recovery | Cheap exploitation = cheap ransomware |

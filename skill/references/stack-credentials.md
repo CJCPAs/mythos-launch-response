@@ -5,7 +5,7 @@
 - Minimum 16 characters
 - Unique for every account
 - Stored in password manager (Bitwarden recommended for SMBs, 1Password for teams needing admin features)
-- Rotation: financial accounts every 6 months, admin/API keys every 90 days, others on compromise
+- Rotation: do NOT force routine password changes on people; change on compromise, sharing or staff departure (NIST SP 800-63B-4). Rotate API keys and shared admin passwords every 90 days. Follow a contract or insurer that requires more
 
 ## MFA Priority Order
 
@@ -16,7 +16,7 @@
 5. Domain registrar
 6. Everything else
 
-Methods ranked: Hardware key > Authenticator app > Push > SMS (last resort)
+Methods ranked: Hardware key or passkey (phishing-resistant) > Authenticator app / push with number matching (can be phished) > SMS (last resort)
 
 ## Banking Security
 
@@ -37,7 +37,7 @@ Methods ranked: Hardware key > Authenticator app > Push > SMS (last resort)
 ## Recovery Planning
 
 - Recovery codes generated, printed, stored in physical safe
-- Password manager emergency access configured
+- Password manager recovery configured (Bitwarden emergency access on paid plans; 1Password Emergency Kit and a second person who can recover accounts)
 - Succession plan for digital accounts documented
 
 ## Breach Response
@@ -45,6 +45,6 @@ Methods ranked: Hardware key > Authenticator app > Push > SMS (last resort)
 1. Change password from DIFFERENT device
 2. Check for forwarding rules / unauthorized changes
 3. Sign out all sessions
-4. Check financial accounts
+4. Check financial accounts. If money moved, do this FIRST: call the bank fraud line, then report at ic3.gov
 5. Alert team
 6. Document with timestamps

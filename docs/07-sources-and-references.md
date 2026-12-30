@@ -1,7 +1,46 @@
 # Sources and References
 
-**Last updated:** April 22, 2026 (third refresh — 80+ sources)
-**Total sources:** 80+
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
+**Last Updated:** December 2026
+**Total sources:** 100+
+
+*How to read this list: some entries were read in full; others we know only from search results or press summaries. In the December 2026 table, the last column says which. Open the source yourself before relying on it. Descriptions in the April tables reflect what was known then.*
+
+---
+
+## April to December 2026 Updates
+
+"Read" means the page or data file itself was opened. "Summary" means only a search summary or secondary coverage was seen.
+
+| Source | Date | What it covers | How checked |
+|--------|------|----------------|-------------|
+| [Anthropic: Assessing Mythos Preview's cybersecurity capabilities](https://www.anthropic.com/research/mythos-preview) | Apr 7, 2026 | Same write-up as the red.anthropic.com entry below; costs, exploits, limits | Read |
+| [Anthropic: Glasswing initial update](https://www.anthropic.com/research/glasswing-initial-update) | May 22, 2026 | First results: 10,000+ high/critical partner findings, 1,752 open-source findings assessed, 75 of 530 patched | Read |
+| [Anthropic: Expanding Project Glasswing](https://www.anthropic.com/news/expanding-project-glasswing) | Jun 2, 2026 | About 150 more organizations, 15+ countries | Read |
+| [Anthropic: Redeploying Fable 5](https://www.anthropic.com/news/redeploying-fable-5) | Jul 2026 | Fable 5 and Mythos 5 release, export-control pause, return | Read |
+| [Anthropic: Expanding the Cyber Verification Program](https://www.anthropic.com/news/cyber-verification-program) | Oct 6, 2026 (updated Nov 18) | Glasswing merged in; three tiers; 129,000 partner-verified vulnerabilities | Read |
+| [Anthropic help: Cyber Verification Program](https://support.claude.com/articles/14604842) | Dec 2026 | Who can apply, plans, security requirements | Read |
+| [Anthropic: Fable 5.2 and Mythos 5.2](https://www.anthropic.com/claude-fable-and-mythos-5-2) | Nov 9, 2026 | Current restricted model and its public sibling | Read |
+| [Anthropic: OSS Scanner early results](https://www.anthropic.com/research/oss-scanner-dec-2026) | Dec 22, 2026 | 85,077 reports, 25% patched; 36% of high/critical | Read |
+| [Anthropic: model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) | Dec 2026 | Mythos Preview deprecated June 9, 2026 | Read |
+| [VulnCheck: Glasswing November update](https://www.vulncheck.com/blog/anthropic-glasswing-november-update) | Nov 9, 2026 | Independent count: 442 CVEs, 2 known exploited; less flattering false-positive data | Summary |
+| [UK AISI: Kimi K3.1 Pro and Mythos 5](https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges) | Dec 8, 2026 | Open-weight model comparable on two cyber ranges | Summary |
+| [Google GTIG zero-day, via SC World](https://www.scworld.com/news/google-reports-first-known-ai-assisted-zero-day-exploit-in-the-wild) | May 11, 2026 | First zero-day exploit Google believes was AI-developed | Summary |
+| [CISA agentic AI alert, via WaterISAC](https://www.waterisac.org/tlpclear-cisa-warns-of-threat-actors-using-agentic-ai-frameworks-to-accelerate-intrusions) | Nov 30, 2026 | AI-agent attack frameworks in real intrusions | Summary |
+| [CISA BOD 26-04](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk) | Jun 10, 2026 | Replaces BOD 22-01 and BOD 19-02; federal civilian agencies only | Summary |
+| [CISA KEV data on GitHub](https://github.com/cisagov/kev-data) | Dec 28, 2026 | 1,870 entries, 386 added in 2026 | Read |
+| [UK NCSC patch-wave warning, via Resultsense](https://www.resultsense.com/news/2026-05-04-ncsc-warns-ai-patch-wave) | May 1, 2026 | Advice for organizations of all sizes | Summary |
+| [NYDFS frontier-AI guidance, via Davis Wright Tremaine](https://www.dwt.com/blogs/privacy--security-law-blog/2026/05/nydfs-frontier-ai-cyber-risk-guidance) | May 21, 2026 | Advisory to CISOs; no new rules | Summary |
+| [UK FCA, Bank of England and Treasury statement](https://www.fca.org.uk/news/statements/fca-boe-treasury-joint-statement-frontier-ai-models-cyber-resilience) | 2026 | Frontier AI and cyber resilience | Summary |
+| [CSA: AI insurance exclusions](https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-insurance-exclusion-wave-20260830-csa-s/) | Aug 30, 2026 | Exclusions spreading in general liability policies | Summary |
+| [FBI 2025 internet crime figures, via SecurityWeek](https://securityweek.com/fbi-cybercrime-losses-neared-21-billion-in-2025) | Apr 2026 | About $20.9 billion in reported losses for 2025 | Summary |
+| [Microsoft: December 2026 Exchange Server security updates](https://techcommunity.microsoft.com/blog/exchange/released-december-2026-exchange-server-security-updates/4579442) | Dec 2026 | No permanent fix for CVE-2026-145693 yet | Summary |
+| [FTC: Safeguards Rule, what your business needs to know](https://www.ftc.gov/business-guidance/resources/safeguards-rule-what-your-business-needs-know) and [16 CFR Part 314](https://www.law.cornell.edu/cfr/text/16/314.4) | In force; breach notice since May 13, 2024 | Security duties of tax preparers and other non-bank financial businesses | Summary |
+| [IRS Publication 5708](https://www.irs.gov/pub/irs-pdf/p5708.pdf) | Rev. Aug 2024 | Sample written information security plan for tax practices | Summary |
+| [IRS: act fast after a data breach](https://www.irs.gov/newsroom/tax-professionals-must-act-fast-after-discovering-a-data-breach) | IRS tax tip | Who tax professionals should contact | Summary |
+| [Schneier: How Dangerous Is Anthropic's Mythos AI?](https://www.schneier.com/essays/archives/2026/05/how-dangerous-is-anthropics-mythos-ai.html) | May 2026 | Attack and defense balance | Summary |
+| [FreeBSD-SA-26:08](https://bsdsec.net/articles/freebsd-security-advisory-freebsd-sa-26-08-rpcsec_gss) | Mar 26, 2026 | CVE-2026-4747 fixed versions and conditions | Summary |
 
 ---
 
@@ -111,7 +150,7 @@ Post-disclosure material from April 20-22 that refines the original April 19 acc
 | CVE-2025-2749 | Kentico Xperience | Apr 20, 2026 | Not Mythos-attributed |
 | CVE-2025-48700 | Zimbra | Apr 20, 2026 | Not Mythos-attributed |
 
-*Note: None of the April 19-22 KEV additions are attributed to Mythos. Only CVE-2026-4747 (FreeBSD NFS, March) remains publicly Mythos-attributed.*
+*Note: None of the April 19-22 KEV additions are attributed to Mythos. At that date only CVE-2026-4747 (FreeBSD NFS, March) was publicly Mythos-attributed; by November 9 VulnCheck counted [442 CVEs](https://www.vulncheck.com/blog/anthropic-glasswing-november-update). CVE-2026-4747 is not on the KEV list as of December 28, 2026.*
 
 ## Supply-Chain Incidents (Added April 19, 2026)
 
@@ -136,8 +175,8 @@ Direct evidence that LLM-assisted offensive capability has crossed operational t
 | **The Register: Claude Opus wrote a Chrome exploit for $2,283** | Apr 17, 2026 | https://www.theregister.com/2026/04/17/claude_opus_wrote_chrome_exploit/ | Hacktron researcher used Claude Opus 4.6 (NOT Mythos) to build working Chrome 138 exploit chain in ~20 hours for $2,283 in API costs |
 | **Live Science: AI in Mexican government breach** | Apr 16, 2026 | https://www.livescience.com/technology/artificial-intelligence/hackers-used-ai-to-steal-hundreds-of-millions-of-mexican-government-and-private-citizen-records-in-one-of-the-largest-cybersecurity-breaches-ever | 150GB / 415M records across 9 agencies — single attacker + Claude Code + GPT-4.1. Breach Dec 2025-Feb 2026 (pre-Mythos); news surged Apr 16 |
 | **Security Affairs: Claude Code Abused in Mexican Attack** | Apr 16, 2026 | https://securityaffairs.com/188696/ai/claude-code-abused-to-steal-150gb-in-cyberattack-on-mexican-agencies.html | Technical detail — Claude Code executed ~75% of remote commands |
-| **AISLE Open Analyzer (tool release)** | Apr 16, 2026 | https://aisle.com/blog/aisle-discovered-12-out-of-12-openssl-vulnerabilities | Open-source vulnerability scanner; 12/12 CVEs in January OpenSSL release; 5 upstream fixes accepted |
-| **SD Times: AISLE's Open Analyzer coverage** | Apr 16, 2026 | https://sdtimes.com/security/aisles-open-analyzer-finding-and-fixing-vulnerabilities-without-gated-frontier-models/ | Independent coverage confirming the release and results |
+| **AISLE: 12 of 12 OpenSSL vulnerabilities** | Jan 2026 | https://aisle.com/blog/aisle-discovered-12-out-of-12-openssl-vulnerabilities | AISLE's own autonomous analyzer found 12/12 CVEs in the January 27, 2026 OpenSSL release; 5 upstream fixes accepted. We could not confirm this is the same system as the open-source Open Analyzer |
+| **SD Times: AISLE's Open Analyzer coverage** | Apr 16, 2026 | https://sdtimes.com/security/aisles-open-analyzer-finding-and-fixing-vulnerabilities-without-gated-frontier-models/ | Coverage of the open-source tool's release |
 | **Vidoc Security Lab: Reproducing Mythos findings** | ~Apr 2026 | https://blog.vidocsecurity.com/blog/we-reproduced-anthropics-mythos-findings-with-public-models | Third-party replication of FreeBSD, Botan, OpenBSD findings with public models (GPT-5.4, Opus 4.6) |
 
 ## Access Dynamics and Geopolitics (Added April 17, 2026)
@@ -204,7 +243,7 @@ Joint guidance document co-published by four organizations — most authoritativ
 | **CISA KEV Apr 14 additions** | Apr 14, 2026 | https://www.cisa.gov/news-events/alerts/2026/04/14/cisa-adds-two-known-exploited-vulnerabilities-catalog | CVE-2026-32201 (SharePoint) + CVE-2009-0238 (legacy Office) |
 | **CISA KEV Apr 16 addition** | Apr 16, 2026 | https://www.cisa.gov/news-events/alerts/2026/04/16/cisa-adds-one-known-exploited-vulnerability-catalog | CVE-2026-34197 (Apache ActiveMQ) |
 | **NIST NVD Operations Update** | Apr 15, 2026 | https://www.nist.gov/news-events/news/2026/04/nist-updates-nvd-operations-address-record-cve-growth | KEV-listed CVEs get 1-business-day enrichment |
-| **Microsoft April Patch Tuesday analysis (Tenable)** | Apr 14, 2026 | https://www.tenable.com/blog/microsofts-april-2026-patch-tuesday-addresses-163-cves-cve-2026-32201 | 167 flaws, 2 zero-days, 8 Critical |
+| **Microsoft April Patch Tuesday analysis (Tenable)** | Apr 14, 2026 | https://www.tenable.com/blog/microsofts-april-2026-patch-tuesday-addresses-163-cves-cve-2026-32201 | 163 CVEs by Tenable's count, 2 zero-days, 8 Critical |
 | **OpenBSD 7.8 Errata** | Apr 17, 2026 | https://www.openbsd.org/errata78.html | New Errata (pgrp) separate from Errata 025 |
 | **Ubuntu Security Notices** | Ongoing | https://ubuntu.com/security/notices | USN-8148/8180 series, ~170 CVE kernel rollup |
 | **Red Hat RHSA-2026:8534 (libarchive)** | Apr 2026 | https://access.redhat.com/errata/RHSA-2026:8534 | Important severity |
@@ -226,13 +265,16 @@ Sources published *after* the April 7 announcement that now frame the broader in
 
 ## Pending / Expected Sources
 
-| Source | Expected | Why It Matters |
-|--------|----------|---------------|
-| SANS BugBusters webcast full content | Apr 16, 2026 (scheduled) | First major training-body response with concrete action list |
-| CISA SMB Advisory | Unknown | No SMB guidance issued yet |
-| Glasswing 90-Day Report | ~July 2026 | First public patch accounting |
-| Cyber Verification Program | TBD | Security professional access |
-| Insurance industry reports | Coming months | Coverage and pricing changes |
+What we were waiting for in April, and what we were still waiting for on December 29, 2026:
+
+| Source | Status |
+|--------|--------|
+| SANS BugBusters webcast | Aired April 16, 2026 (linked above) |
+| CISA advisory on Mythos for small businesses | None found |
+| Glasswing 90-day report | No separate July report found; see the [May 22](https://www.anthropic.com/research/glasswing-initial-update) and [October 6](https://www.anthropic.com/news/cyber-verification-program) figures |
+| Cyber Verification Program | Launched April 16; three tiers since October 6 |
+| Small-business cyber insurance pricing | No published data found |
+| Outcome of the [April investigation into unauthorized Mythos Preview access](https://www.cbsnews.com/news/anthropic-investigates-mythos-ai-breach/) through a vendor | No final outcome found |
 
 ---
 

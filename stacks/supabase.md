@@ -1,8 +1,16 @@
 # Supabase Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For teams using Supabase in the post-Mythos era.**
 
 Supabase is built on PostgreSQL, PostgREST, GoTrue, and Realtime. Each layer has its own attack surface. This guide covers hardening specific to Supabase deployments.
+
+> **What changed in 2026**
+>
+> - **API keys:** the old `anon` and `service_role` keys are due to be deprecated in early 2027. Move to publishable keys (`sb_publishable_...`, safe in a browser when RLS is on) and secret keys (`sb_secret_...`, server only) ([migration guide](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys)).
+> - **New tables:** since October 30, 2026, new tables in `public` are not exposed to the Data API automatically; you grant access explicitly. **Tables that existed before keep their old grants**, so audit those ([changelog](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)).
+> - **Why it matters:** security firm UpGuard reported in September 2026 that it found 16,326 databases publicly readable because RLS was off. That is a setup mistake, not a Supabase flaw. (Secondary coverage; we have not seen the original report.)
 
 ---
 
@@ -13,18 +21,21 @@ RLS is your primary data access control. If it's wrong, everything is exposed.
 ### Audit Checklist
 
 ```sql
--- Find all tables WITHOUT RLS enabled
-SELECT schemaname, tablename 
-FROM pg_tables 
-WHERE schemaname NOT IN ('pg_catalog', 'information_schema', 'auth', 'storage', 'extensions')
-AND tablename NOT IN (
-  SELECT tablename FROM pg_tables t
-  JOIN pg_class c ON c.relname = t.tablename
-  WHERE c.relrowsecurity = true
-);
+-- Find all tables WITHOUT RLS enabled (add any other schema you expose through the API)
+SELECT n.nspname AS schema, c.relname AS table_name
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE c.relkind IN ('r', 'p')
+  AND n.nspname IN ('public')
+  AND NOT c.relrowsecurity
+ORDER BY 1, 2;
+
+-- Review what the policies actually allow
+SELECT schemaname, tablename, policyname, roles, cmd, qual, with_check
+FROM pg_policies WHERE schemaname = 'public';
 ```
 
-**Every table that stores user data must have RLS enabled.** No exceptions.
+**Every table that stores user data must have RLS enabled.** No exceptions. Turning RLS on with no policies blocks all browser access to that table, so write and test the policies on a staging project first.
 
 ### Common RLS Mistakes
 
@@ -34,8 +45,9 @@ AND tablename NOT IN (
 CREATE POLICY "public read" ON documents FOR SELECT USING (true);
 
 -- GOOD: Only authenticated users can read their own
-CREATE POLICY "user read own" ON documents FOR SELECT 
-  USING (auth.uid() = user_id);
+CREATE POLICY "user read own" ON documents FOR SELECT
+  TO authenticated
+  USING ((SELECT auth.uid()) = user_id);
 ```
 
 2. **Missing policies on related tables**
@@ -52,7 +64,7 @@ AS $$
   SELECT * FROM documents;
 $$;
 
--- SAFE: Use SECURITY INVOKER (default in newer Supabase)
+-- SAFER: Use SECURITY INVOKER (the PostgreSQL default)
 CREATE OR REPLACE FUNCTION get_user_data()
 RETURNS SETOF documents
 LANGUAGE sql
@@ -61,15 +73,18 @@ AS $$
   SELECT * FROM documents;
 $$;
 ```
+If a function truly needs SECURITY DEFINER, check the caller's rights inside it, add `SET search_path = ''`, keep it out of `public`, and `REVOKE EXECUTE ... FROM PUBLIC, anon`.
 
 4. **Views with Security Definer**
 ```sql
--- Check for Security Definer views
-SELECT viewname, definition 
-FROM pg_views 
-WHERE schemaname = 'public';
+-- Views run with their owner's rights (bypassing RLS) unless security_invoker is on
+SELECT c.relname AS view_name, c.reloptions
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE c.relkind = 'v' AND n.nspname = 'public'
+  AND NOT COALESCE(c.reloptions::text ILIKE ANY (ARRAY['%security_invoker=on%', '%security_invoker=true%']), false);
 
--- Convert to Security Invoker
+-- Convert (PostgreSQL 15 or later) to Security Invoker
 ALTER VIEW my_view SET (security_invoker = on);
 ```
 
@@ -82,12 +97,12 @@ ALTER VIEW my_view SET (security_invoker = on);
 - [ ] Every edge function validates the JWT before processing
 - [ ] Input validation on all request parameters
 - [ ] Error messages don't leak internal details
-- [ ] Functions use service_role key only when absolutely necessary
+- [ ] Functions use a secret key (`sb_secret_...`, or the older `service_role`) only when absolutely necessary; it bypasses RLS
 - [ ] CORS headers are restrictive (not `*`)
 
 ```typescript
 // GOOD: Validate auth in every edge function
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 
 Deno.serve(async (req) => {
   const authHeader = req.headers.get('Authorization')
@@ -97,7 +112,7 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_ANON_KEY')!,
+    Deno.env.get('SUPABASE_ANON_KEY')!, // use your publishable key once you have migrated
     { global: { headers: { Authorization: authHeader } } }
   )
 
@@ -118,23 +133,25 @@ Supabase exposes PostgREST directly. This is powerful but dangerous if misconfig
 
 ### Lock Down the API
 
+> **This will break a live app until the right grants are back.** Run it on staging first, list every table your app uses, and do the revoke and grants in one transaction.
+
 ```sql
 -- Revoke direct table access from anon and authenticated roles
--- Use RLS policies instead of role-level grants
+-- Grants decide which tables a role can touch; RLS decides which rows. You need both.
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM authenticated;
 
 -- Then grant specific permissions that RLS will filter
 GRANT SELECT ON specific_table TO authenticated;
 GRANT INSERT ON specific_table TO authenticated;
+-- Tables created after October 30, 2026 also need an explicit GRANT before the API can see them
 ```
 
 ### Rate Limiting
 
-Supabase doesn't have built-in rate limiting. Add it at the edge:
-- Cloudflare rate limiting rules
-- Vercel middleware
-- Custom edge function middleware
+**Supabase Auth has built-in rate limits** for sign-in, sign-up and one-time codes. Review them under Authentication → Rate Limits ([docs](https://supabase.com/docs/guides/auth/rate-limits)). The Data API and your own functions need their own limits:
+- Put sensitive operations behind your own server or edge function and rate-limit there (Cloudflare or Vercel Firewall rules)
+- A limit on your website does not cover the `*.supabase.co` API address, which anyone with the public key can call directly
 
 ---
 
@@ -142,16 +159,13 @@ Supabase doesn't have built-in rate limiting. Add it at the edge:
 
 - [ ] Email confirmation required for new accounts
 - [ ] Password minimum length and complexity enforced
-- [ ] Rate limiting on login attempts
+- [ ] Auth rate limits reviewed, and CAPTCHA protection enabled on sign-up and sign-in
 - [ ] MFA available for sensitive operations
 - [ ] JWT expiration set appropriately (not too long)
 - [ ] Refresh token rotation enabled
 - [ ] OAuth providers configured with minimal scopes
 
-```sql
--- Check auth configuration
-SELECT * FROM auth.config;
-```
+Review these in the dashboard under Authentication; they are not stored in a table you can query on a hosted project.
 
 ---
 
@@ -194,7 +208,7 @@ If you run multiple Supabase projects (common for dev/staging/prod):
 
 - [ ] Production credentials are NOT shared with dev/staging
 - [ ] Dev/staging don't have production data (use synthetic data)
-- [ ] Each project has its own service role keys
+- [ ] Each project has its own secret keys
 - [ ] Dashboard access is restricted per-project
 - [ ] Database passwords are unique per project
 
@@ -202,7 +216,7 @@ If you run multiple Supabase projects (common for dev/staging/prod):
 
 ## 8. Mythos-Specific Scan Targets
 
-When you get Mythos access, point it specifically at:
+You do not need Mythos for this. A generally available model can review these on your own code today; see [Defensive AI Scanning](../docs/14-defensive-ai-scanning.md). Point it at:
 
 1. **All RLS policies** - can it find a bypass?
 2. **Edge function auth flows** - can it find a race condition?

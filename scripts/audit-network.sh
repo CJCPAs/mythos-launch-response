@@ -2,8 +2,12 @@
 # Mythos Readiness: Network and External Security Audit
 # Usage: bash audit-network.sh [your-public-ip] [your-domain.com]
 # Requires: nmap, dig, curl, openssl
+# Scan only addresses you own or have written permission to scan.
+# Run the port scan from OUTSIDE your network (for example, a phone hotspot);
+# from inside, results for your own public IP are often wrong.
 
-set -euo pipefail
+# No "set -e": a failed check must not stop the remaining checks.
+set -u
 
 PUBLIC_IP="${1:-}"
 DOMAIN="${2:-}"
@@ -15,9 +19,9 @@ CYAN='\033[0;36m'; WHITE='\033[1;37m'; GRAY='\033[0;37m'; NC='\033[0m'
 
 report() {
     case $1 in
-        PASS) echo -e "  ${GREEN}[PASS]${NC} $2"; ((PASS++)) ;;
-        FAIL) echo -e "  ${RED}[FAIL]${NC} $2"; ((FAIL++)) ;;
-        WARN) echo -e "  ${YELLOW}[WARN]${NC} $2"; ((WARN++)) ;;
+        PASS) echo -e "  ${GREEN}[PASS]${NC} $2"; PASS=$((PASS + 1)) ;;
+        FAIL) echo -e "  ${RED}[FAIL]${NC} $2"; FAIL=$((FAIL + 1)) ;;
+        WARN) echo -e "  ${YELLOW}[WARN]${NC} $2"; WARN=$((WARN + 1)) ;;
         INFO) echo -e "  ${GRAY}[INFO]${NC} $2" ;;
     esac
 }
@@ -44,56 +48,65 @@ if [ -n "$PUBLIC_IP" ]; then
     if command -v nmap &>/dev/null; then
         # Scan common dangerous ports
         SCAN_RESULT=$(nmap -Pn -sT -p 22,23,25,80,443,445,1433,3306,3389,5432,5900,6379,8080,8443,27017 "$PUBLIC_IP" 2>/dev/null)
-
-        # Check critical ports
-        if echo "$SCAN_RESULT" | grep -q "3389/tcp.*open"; then
-            report FAIL "RDP (3389) is OPEN — #1 ransomware attack vector. Close immediately or VPN-restrict."
+        if ! echo "$SCAN_RESULT" | grep -q "/tcp"; then
+            report WARN "Port scan returned no results — check the IP address; ports NOT tested"
         else
-            report PASS "RDP (3389) not exposed"
-        fi
+            report INFO "Run this from outside your network; an inside scan can miss exposed ports"
 
-        if echo "$SCAN_RESULT" | grep -q "445/tcp.*open"; then
-            report FAIL "SMB (445) is OPEN — never expose SMB to the internet"
-        else
-            report PASS "SMB (445) not exposed"
-        fi
+            # Check critical ports
+            if echo "$SCAN_RESULT" | grep -q "3389/tcp.*open"; then
+                report FAIL "RDP (3389) is OPEN — a leading ransomware entry point. Close it or put it behind a VPN today."
+            else
+                report PASS "RDP (3389) not exposed"
+            fi
 
-        if echo "$SCAN_RESULT" | grep -q "23/tcp.*open"; then
-            report FAIL "Telnet (23) is OPEN — unencrypted, replace with SSH"
-        else
-            report PASS "Telnet (23) not exposed"
-        fi
+            if echo "$SCAN_RESULT" | grep -q "445/tcp.*open"; then
+                report FAIL "SMB (445) is OPEN — never expose SMB to the internet"
+            else
+                report PASS "SMB (445) not exposed"
+            fi
 
-        if echo "$SCAN_RESULT" | grep -q "3306/tcp.*open"; then
-            report FAIL "MySQL (3306) is OPEN — databases should never be internet-facing"
-        fi
+            if echo "$SCAN_RESULT" | grep -q "23/tcp.*open"; then
+                report FAIL "Telnet (23) is OPEN — unencrypted, replace with SSH"
+            else
+                report PASS "Telnet (23) not exposed"
+            fi
 
-        if echo "$SCAN_RESULT" | grep -q "5432/tcp.*open"; then
-            report FAIL "PostgreSQL (5432) is OPEN — databases should never be internet-facing"
-        fi
+            if echo "$SCAN_RESULT" | grep -q "3306/tcp.*open"; then
+                report FAIL "MySQL (3306) is OPEN — databases should never be internet-facing"
+            fi
 
-        if echo "$SCAN_RESULT" | grep -q "6379/tcp.*open"; then
-            report FAIL "Redis (6379) is OPEN — Redis has no auth by default, critical exposure"
-        fi
+            if echo "$SCAN_RESULT" | grep -q "1433/tcp.*open"; then
+                report FAIL "SQL Server (1433) is OPEN — databases should never be internet-facing"
+            fi
 
-        if echo "$SCAN_RESULT" | grep -q "27017/tcp.*open"; then
-            report FAIL "MongoDB (27017) is OPEN — databases should never be internet-facing"
-        fi
+            if echo "$SCAN_RESULT" | grep -q "5432/tcp.*open"; then
+                report FAIL "PostgreSQL (5432) is OPEN — databases should never be internet-facing"
+            fi
 
-        if echo "$SCAN_RESULT" | grep -q "5900/tcp.*open"; then
-            report FAIL "VNC (5900) is OPEN — unencrypted remote access, close immediately"
-        fi
+            if echo "$SCAN_RESULT" | grep -q "6379/tcp.*open"; then
+                report FAIL "Redis (6379) is OPEN — Redis has no auth by default, critical exposure"
+            fi
 
-        if echo "$SCAN_RESULT" | grep -q "22/tcp.*open"; then
-            report WARN "SSH (22) is open — ensure key-only auth, fail2ban, and consider VPN-restricting"
-        fi
+            if echo "$SCAN_RESULT" | grep -q "27017/tcp.*open"; then
+                report FAIL "MongoDB (27017) is OPEN — databases should never be internet-facing"
+            fi
 
-        # Show all open ports
-        echo ""
-        report INFO "All open ports:"
-        echo "$SCAN_RESULT" | grep "open" | while IFS= read -r line; do
-            report INFO "  $line"
-        done
+            if echo "$SCAN_RESULT" | grep -q "5900/tcp.*open"; then
+                report FAIL "VNC (5900) is OPEN — unencrypted remote access, close immediately"
+            fi
+
+            if echo "$SCAN_RESULT" | grep -q "22/tcp.*open"; then
+                report WARN "SSH (22) is open — ensure key-only auth, fail2ban, and consider VPN-restricting"
+            fi
+
+            # Show all open ports
+            echo ""
+            report INFO "All open ports:"
+            echo "$SCAN_RESULT" | grep "/tcp.*open" | while IFS= read -r line; do
+                report INFO "  $line"
+            done
+        fi
     else
         report WARN "nmap not installed — install with: apt install nmap / brew install nmap"
     fi
@@ -112,7 +125,7 @@ if [ -n "$DOMAIN" ]; then
             if echo "$SPF" | grep -q "\-all"; then
                 report PASS "SPF record found with hard fail (-all): $SPF"
             elif echo "$SPF" | grep -q "~all"; then
-                report WARN "SPF record found with soft fail (~all) — change to -all: $SPF"
+                report INFO "SPF record found with soft fail (~all) — acceptable once DMARC is enforced: $SPF"
             else
                 report WARN "SPF record found but may be permissive: $SPF"
             fi
@@ -123,12 +136,12 @@ if [ -n "$DOMAIN" ]; then
         # DMARC
         DMARC=$(dig +short TXT "_dmarc.$DOMAIN" 2>/dev/null | grep "v=DMARC1" || true)
         if [ -n "$DMARC" ]; then
-            if echo "$DMARC" | grep -q "p=reject"; then
+            if echo "$DMARC" | grep -qiE '(^|[;" ])p *= *reject'; then
                 report PASS "DMARC record found with reject policy: $DMARC"
-            elif echo "$DMARC" | grep -q "p=quarantine"; then
-                report WARN "DMARC record found with quarantine policy — upgrade to p=reject"
-            elif echo "$DMARC" | grep -q "p=none"; then
-                report FAIL "DMARC record found but set to p=none (monitoring only, not enforcing)"
+            elif echo "$DMARC" | grep -qiE '(^|[;" ])p *= *quarantine'; then
+                report WARN "DMARC record found with quarantine policy — move to p=reject once reports are clean"
+            else
+                report FAIL "DMARC record found but not enforcing (p=none or no valid policy)"
             fi
         else
             report FAIL "No DMARC record found — email spoofing protection missing"
@@ -137,7 +150,7 @@ if [ -n "$DOMAIN" ]; then
         # DKIM (check common selectors)
         DKIM_FOUND=false
         for selector in default google s1 s2 selector1 selector2 k1; do
-            DKIM=$(dig +short TXT "${selector}._domainkey.$DOMAIN" 2>/dev/null | grep "v=DKIM1" || true)
+            DKIM=$(dig +short TXT "${selector}._domainkey.$DOMAIN" 2>/dev/null | grep -E "v=DKIM1|p=[A-Za-z0-9+/]" || true)
             if [ -n "$DKIM" ]; then
                 report PASS "DKIM record found (selector: $selector)"
                 DKIM_FOUND=true
@@ -172,10 +185,12 @@ if [ -n "$DOMAIN" ]; then
                 EXPIRY_EPOCH=$(date -d "$EXPIRY" +%s 2>/dev/null || date -j -f "%b %d %H:%M:%S %Y %Z" "$EXPIRY" +%s 2>/dev/null || echo 0)
                 NOW_EPOCH=$(date +%s)
                 DAYS_LEFT=$(( (EXPIRY_EPOCH - NOW_EPOCH) / 86400 ))
-                if [ "$DAYS_LEFT" -gt 30 ]; then
+                if [ "$EXPIRY_EPOCH" -eq 0 ]; then
+                    report WARN "Could not parse certificate expiry date: $EXPIRY"
+                elif [ "$DAYS_LEFT" -gt 14 ]; then
                     report PASS "TLS certificate valid for $DAYS_LEFT more days (expires: $EXPIRY)"
-                elif [ "$DAYS_LEFT" -gt 0 ]; then
-                    report WARN "TLS certificate expires in $DAYS_LEFT days — renew soon"
+                elif [ "$DAYS_LEFT" -ge 0 ]; then
+                    report WARN "TLS certificate expires in $DAYS_LEFT days — confirm auto-renewal is working"
                 else
                     report FAIL "TLS certificate EXPIRED"
                 fi
@@ -188,8 +203,13 @@ if [ -n "$DOMAIN" ]; then
     # ── 4. HTTP SECURITY HEADERS ──────────────────────────
     echo -e "\n${WHITE}4. HTTP SECURITY HEADERS (https://$DOMAIN)${NC}"
     if command -v curl &>/dev/null; then
-        HEADERS=$(curl -sI "https://$DOMAIN" 2>/dev/null || true)
+        # Follow redirects; keep only the final response's headers.
+        HEADERS=$(curl -sIL --max-time 20 "https://$DOMAIN" 2>/dev/null | tr -d '\r' | awk '/^HTTP\//{h=""} {h=h $0 "\n"} END{printf "%s", h}')
         if [ -n "$HEADERS" ]; then
+            report INFO "Final response: $(echo "$HEADERS" | head -1)"
+            if echo "$HEADERS" | head -1 | grep -qE '^HTTP/[0-9.]+ [45]'; then
+                report WARN "The site answered with an error page, so the header results below may not match the real site. Check in a browser."
+            fi
             # HSTS
             if echo "$HEADERS" | grep -qi "strict-transport-security"; then
                 report PASS "HSTS header present"
@@ -205,14 +225,14 @@ if [ -n "$DOMAIN" ]; then
             fi
 
             # X-Frame-Options
-            if echo "$HEADERS" | grep -qi "x-frame-options"; then
-                report PASS "X-Frame-Options header present"
+            if echo "$HEADERS" | grep -qiE "x-frame-options|frame-ancestors"; then
+                report PASS "Clickjacking protection present (X-Frame-Options or frame-ancestors)"
             else
                 report WARN "X-Frame-Options header missing (clickjacking risk)"
             fi
 
             # Content-Security-Policy
-            if echo "$HEADERS" | grep -qi "content-security-policy"; then
+            if echo "$HEADERS" | grep -qi "^content-security-policy:"; then
                 report PASS "Content-Security-Policy header present"
             else
                 report WARN "Content-Security-Policy header missing"
@@ -228,7 +248,7 @@ if [ -n "$DOMAIN" ]; then
             # Server header (information leakage)
             SERVER=$(echo "$HEADERS" | grep -i "^server:" | head -1)
             if [ -n "$SERVER" ]; then
-                report WARN "Server header exposed: $SERVER (leaks software info)"
+                report INFO "$SERVER (a version number here is worth hiding; a bare name is low risk)"
             else
                 report PASS "Server header not exposed"
             fi
@@ -241,7 +261,7 @@ else
     report INFO "No domain provided — skipping email, TLS, and header checks"
 fi
 
-# ── SUMMARY ──���────────────────────────────────────────────
+# ── SUMMARY ───────────────────────────────────────────────
 echo -e "\n${CYAN}========================================"
 echo " AUDIT SUMMARY"
 echo -e "========================================${NC}"
@@ -250,15 +270,15 @@ echo -e "  ${RED}FAIL: $FAIL${NC}"
 echo -e "  ${YELLOW}WARN: $WARN${NC}"
 echo ""
 
-if [ $FAIL -eq 0 ] && [ $WARN -eq 0 ]; then
-    echo -e "  ${GREEN}STATUS: STRONG — All checks passed${NC}"
-elif [ $FAIL -eq 0 ]; then
+if [ "$FAIL" -eq 0 ] && [ "$WARN" -eq 0 ]; then
+    echo -e "  ${GREEN}STATUS: These checks passed. They cover basics only, not every risk.${NC}"
+elif [ "$FAIL" -eq 0 ]; then
     echo -e "  ${YELLOW}STATUS: GOOD — No failures, $WARN warnings to review${NC}"
-elif [ $FAIL -le 2 ]; then
+elif [ "$FAIL" -le 2 ]; then
     echo -e "  ${YELLOW}STATUS: NEEDS ATTENTION — $FAIL failures to fix${NC}"
 else
     echo -e "  ${RED}STATUS: CRITICAL — $FAIL failures require immediate action${NC}"
 fi
 
-echo -e "\n  ${GRAY}Full guide: https://github.com/CJCPAs/mythos-launch-response/blob/main/stacks/network-equipment.md${NC}"
-echo -e "  ${GRAY}VPN guide: https://github.com/CJCPAs/mythos-launch-response/blob/main/stacks/vpn-remote-access.md${NC}\n"
+echo -e "\n  ${GRAY}Full guide: https://github.com/CJCPAs/mythos-launch-response/blob/master/stacks/network-equipment.md${NC}"
+echo -e "  ${GRAY}VPN guide: https://github.com/CJCPAs/mythos-launch-response/blob/master/stacks/vpn-remote-access.md${NC}\n"

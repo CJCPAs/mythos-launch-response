@@ -1,12 +1,16 @@
 # AI Tooling Supply Chain Safety
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **Trojanized AI coding tools and compromised AI SaaS integrations are already being used to breach major platforms.**
+
+**Last Updated:** December 2026
 
 ---
 
 ## The Threat
 
-Two real-world incidents in the past three weeks make this concrete:
+Two incidents in March and April 2026 made this concrete. A run of larger ones followed, listed under [Other 2026 supply-chain attacks](#other-2026-supply-chain-attacks).
 
 ### March 31, 2026 — Trojanized Claude Code forks
 A Claude Code source-map leak was repurposed as a lure for malware distribution. Attackers created trojanized forks of AI coding agents, using the "Claude Code" branding to trick developers into running malicious software.
@@ -23,6 +27,8 @@ A Claude Code source-map leak was repurposed as a lure for malware distribution.
 **What Vercel confirmed accessed:** certain internal Vercel systems, a "limited subset" of customer Vercel credentials, and environment variables not marked sensitive.
 
 **What Vercel confirmed NOT accessed:** environment variables marked "sensitive" (encrypted at rest). The "sensitive" flag was the single control that worked.
+
+**If you use Vercel now:** since August 24, 2026 these types are called [Config and Secret](https://vercel.com/changelog/environment-variables-now-use-config-and-secret-types). Old "sensitive" variables became Secret automatically. Store every key, token and password as **Secret**, and check Development values too, because the command-line tool [treats those as Config by default](https://vercel.com/docs/cli/env).
 
 **Alleged but not confirmed:** ShinyHunters claimed on BreachForums to have access keys, source code, database data, API keys, NPM tokens, GitHub tokens, and 580 employee records, demanding $2M ransom. Vercel's bulletin neither confirms nor denies source code access.
 
@@ -43,11 +49,26 @@ Vercel issued several clarifications after initial disclosure that matter for de
 - **ShinyHunters denied involvement** despite the $2M BreachForums listing using that persona ([BleepingComputer](https://www.bleepingcomputer.com/news/security/vercel-confirms-breach-as-hackers-claim-to-be-selling-stolen-data/)). Attribution is unresolved as of this writing.
 - **Early downstream key abuse:** one Vercel customer received an OpenAI leaked-key notification on April 10 — nine days before disclosure — for a key that existed only in Vercel. Evidence that at least one credential was being abused before anyone knew the breach had happened.
 - **CSA Research Note (April 20)** — [AI SaaS as Enterprise Attack Vector: The Vercel–Context.ai Breach](https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-saas-supply-chain-vercel-contextai-2026/). Frames the incident as a "template threat, not an anomaly." Extends the April 13 SANS/CSA/[un]prompted/OWASP GenAI briefing rather than reversing it.
-- **GitGuardian published a post-incident playbook** (["Non-Sensitive Environment Variables Need Investigation Too"](https://blog.gitguardian.com/vercel-april-2026-incident-non-sensitive-environment-variables-need-investigation-too/)) with concrete commands: `vercel env pull` → `ggshield secret scan path` → rotate anything that wasn't flagged `sensitive` → re-add as `sensitive`. This is the operational response for any Vercel customer.
+- **GitGuardian published a post-incident playbook** (["Non-Sensitive Environment Variables Need Investigation Too"](https://blog.gitguardian.com/vercel-april-2026-incident-non-sensitive-environment-variables-need-investigation-too/)) with concrete commands: `vercel env pull` → `ggshield secret scan path` → rotate anything that wasn't flagged `sensitive` → re-add as `sensitive` (now called Secret). This is the operational response for any Vercel customer.
+
+### Other 2026 supply-chain attacks
+
+If you or your developers installed one of these versions, treat every password, token and key on that machine as stolen: rotate them all from a different, clean computer.
+
+| Date (2026) | What was hijacked | Bad versions | Safe |
+|---|---|---|---|
+| Mar 19 | **Trivy** scanner and its GitHub Actions ([CVE-2026-33634](https://www.stepsecurity.io/blog/trivy-compromised-a-second-time---malicious-v0-69-4-release)). Attackers moved almost every version tag to malicious code | Trivy 0.69.4; `trivy-action` before 0.35.0; `setup-trivy` tags | Trivy 0.70 or later; `trivy-action` 0.35.0 or later, pinned to a commit SHA |
+| Mar 24 | **LiteLLM** (PyPI) | 1.82.7, 1.82.8 | Later releases |
+| Mar 31 | **axios** (npm), [CISA alert](https://www.cisa.gov/news-events/alerts/2026/04/20/supply-chain-compromise-impacts-axios-node-package-manager) | 1.14.1, 0.30.4 | 1.14.0, 0.30.3, or the current release |
+| Apr 22 | **Bitwarden command-line tool** (npm), [about 93 minutes](https://www.bleepingcomputer.com/news/security/bitwarden-cli-npm-package-compromised-to-steal-developer-credentials/). Vaults and apps were not affected | 2026.4.0 | 2026.4.1 or later |
+| May | **TanStack** packages (CVE-2026-45321), then the **Nx Console** VS Code extension (CVE-2026-48027). [About 3,800 internal GitHub repositories were taken](https://www.helpnetsecurity.com/2026/05/21/github-grafana-breach-root-cause-nx-console/) | Nx Console 18.95.0 | Nx Console 18.100.0 or later |
+| Aug | **ChainDrop** npm worm, [more than 400 packages](https://www.microsoft.com/en-us/security/blog/2026/08/04/chaindrop-supply-chain-compromise-anatomy-self-propagating-worm/) | Many | See Microsoft's write-up |
+
+**What these have in common:** several bad versions were live for only minutes or hours, and most came through the real publisher's account or build system. Checking the publisher's name would not have helped. Waiting would have.
 
 ### Why This Matters
 
-Both incidents establish the pattern: **AI tool supply chain is now a primary attack surface**. It will accelerate as AI coding tools become more popular and as Mythos awareness drives demand for AI security tools. The Vercel incident proves the blast radius can reach a Tier-1 infrastructure provider via a single compromised AI vendor's OAuth integration.
+These incidents establish the pattern: **AI tool supply chain is now a primary attack surface**. It will accelerate as AI coding tools become more popular and as Mythos awareness drives demand for AI security tools. The Vercel incident proves the blast radius can reach a Tier-1 infrastructure provider via a single compromised AI vendor's OAuth integration.
 
 ---
 
@@ -57,8 +78,8 @@ Both incidents establish the pattern: **AI tool supply chain is now a primary at
 
 | Tool | Official Source |
 |------|----------------|
-| Claude Code | https://docs.anthropic.com/en/docs/claude-code |
-| VS Code extensions | Official VS Code marketplace, verified publishers only |
+| Claude Code | https://code.claude.com/docs/en/setup |
+| VS Code extensions | Official VS Code marketplace, verified publishers only. This is not a guarantee: the hijacked Nx Console release was in the official marketplace |
 | npm packages | Verify publisher identity and download counts |
 | GitHub Actions | Pin to specific commit SHAs, not tags |
 
@@ -71,6 +92,10 @@ Both incidents establish the pattern: **AI tool supply chain is now a primary at
 - "Enhanced" or "unlocked" versions of legitimate tools
 
 ### 3. Verify Integrity
+
+- **Wait before taking new package versions.** A delay of several days avoids most short-lived hijacks. Dependabot now [waits 3 days by default](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference) for routine updates and does not delay security updates; in npm, set `min-release-age`. See [doc 13](13-patch-wave-monitoring.md) for settings
+- **Block install scripts.** npm 12 (July 8, 2026) [does this by default](https://thehackernews.com/2026/07/npm-12-disables-install-scripts-by.html). On older npm, run `npm config set ignore-scripts true` and allow exceptions only where a package needs it
+- **Install from the lockfile** in builds (`npm ci`, not `npm install`)
 
 - Check SHA hashes of downloaded binaries against official published hashes
 - Review the source of any AI tool before granting it file system access
@@ -93,44 +118,39 @@ Ensure ALL team members — regardless of location — follow these same protoco
 
 ## AI Model Access Security
 
-### Two Paths to AI-Assisted Security Work (as of April 17, 2026)
+### Paths to AI-Assisted Security Work (as of December 29, 2026)
 
-**Path 1: Claude Opus 4.7 + Cyber Verification Program (generally available)**
+**Path 1: Current general models, no application**
 
-Anthropic released **Claude Opus 4.7 on April 16, 2026** — a general-availability model with *deliberately reduced* cyber capabilities vs. Mythos and new safeguards that block high-risk cybersecurity requests by default. Simultaneously, Anthropic launched the **Cyber Verification Program (CVP)**, the official path for security professionals to unlock legitimate-use access.
+Anthropic says its generally available models can be used for [code review, patching known issues, finding vulnerabilities in source code you own, and triaging alerts](https://www.anthropic.com/news/cyber-verification-program). Higher-risk requests are blocked.
 
-| Spec | Value |
-|------|-------|
-| Model | Claude Opus 4.7 |
-| Pricing | $5 input / $25 output per million tokens |
-| Effort tiers | Includes new `xhigh` tier |
-| Vision | Expanded to 2,576 px |
-| Access path | [Cyber Verification Program](https://www.anthropic.com/news/claude-opus-4-7) — application-based |
-| Eligible uses | Vulnerability research, penetration testing, red-teaming |
+| Model | API model ID | Price per million tokens (input / output) | Note |
+|------|-------|------|------|
+| Claude Opus 5.6 | `claude-opus-5-6` | $4 / $20 | Anthropic's suggested starting point |
+| Claude Sonnet 5.6 | `claude-sonnet-5-6` | $2 / $10 | Cheaper |
+| Claude Fable 5.2 | `claude-fable-5-2` | $8 / $40 | Same underlying model as Mythos 5.2, but [its safeguards block most cybersecurity tasks](https://www.anthropic.com/claude-fable-and-mythos-5-2) |
 
-This is the realistic access path for SMBs, security consultancies, and in-house IT teams.
+Source: [Anthropic models overview](https://platform.claude.com/docs/en/models/overview).
 
-**Path 2: Claude Mythos Preview (limited-access, stays gated)**
+**Path 2: Cyber Verification Program (application required)**
 
-| Platform | Status | Access Method |
-|----------|--------|--------------|
-| Claude API | Invitation-only | API key |
-| Amazon Bedrock | Allow-list, restricted | AWS IAM |
-| Google Cloud Vertex AI | Private preview, invited | GCP IAM |
-| Microsoft Foundry | Gated research preview | Entra ID |
+| Tier | For | Who can apply | Review time |
+|----------|--------|--------------|---|
+| **Defense Access** | Incident response, malware analysis, finding and validating vulnerabilities | Organizations and individuals on Pro, Max, Ultra, Team, Enterprise or API plans | About two days |
+| **Red Team Access** | Authorized penetration testing | Organizations on Enterprise or API plans | About two weeks, currently longer |
+| **Specialized Access** | Authorized testing of critical infrastructure | Organizations on Enterprise or API plans | Longer |
 
-### Mythos Preview Technical Specs (Confirmed)
+All tiers include Mythos 5.1 and 5.2 (`claude-mythos-5-2`, $8 / $40). Data retention is required, and security work for customers needs separate approval. Details and application: [Anthropic help page](https://support.claude.com/articles/14604842).
 
-| Spec | Value |
-|------|-------|
-| Context window | 1M tokens |
-| Max output | 128K tokens |
-| Pricing (post-credit) | $25 / $125 per million input/output tokens |
-| Model ID (Foundry) | `claude-mythos-preview` |
+### Mythos Preview Technical Specs (historical)
+
+Mythos Preview (`claude-mythos-preview`), the April 2026 model, was [deprecated on June 9, 2026](https://platform.claude.com/docs/en/about-claude/model-deprecations). It had a 1M-token context window and 128K maximum output, and cost $25 / $125 per million input/output tokens. Do not build anything new on it.
 
 ### What About Third-Party "Mythos Access" Offers?
 
-**Do not trust unofficial routes.** After the April 7 disclosure, social-media channels filled with offers of "Mythos access" from resellers, Telegram bots, and questionable proxies. None of these are legitimate. The only paths are (1) Glasswing partner status, (2) Cyber Verification Program for Opus 4.7, (3) direct Anthropic invitation for Mythos Preview, or (4) use of the four platforms listed above with allow-list entry.
+**Do not trust unofficial routes.** After the April 7 disclosure, social-media channels filled with offers of "Mythos access" from resellers, Telegram bots, and questionable proxies. Assume any such offer is a scam. Real access comes from Anthropic: through the Cyber Verification Program, its Life Sciences program, or Claude Security for Enterprise customers. The program can also be linked to [Google Cloud, Microsoft Foundry, AWS and, in limited cases, Amazon Bedrock](https://support.claude.com/articles/14604842) accounts, but you still apply to Anthropic.
+
+<a id="four-channel-vendor-check"></a>
 
 ### Four-Channel Vendor Check (added in v1.6.0 after Vercel/Context.ai breach)
 
@@ -147,7 +167,7 @@ DNS and identity-provider audit logs are the most reliable because users cannot 
 
 ### Exploit Generation Is Already Cheap with Public Models
 
-A security researcher at Hacktron demonstrated on **April 17, 2026** that Claude Opus 4.6 (the general-availability predecessor to Opus 4.7) could build a working Chrome 138 exploit chain for approximately **$2,283 in API costs over ~20 hours**. This is a research demonstration, not active exploitation — but it proves that the exploit-generation threshold has already been crossed by generally-available models. Source: The Register, "Claude Opus wrote a Chrome exploit for $2,283."
+A security researcher at Hacktron demonstrated on **April 17, 2026** that Claude Opus 4.6 (the general-availability predecessor to Opus 4.7) could build a working Chrome 138 exploit chain for approximately **$2,283 in API costs over ~20 hours**. This is a research demonstration, not active exploitation — but it shows that generally available models could already help an expert build one. Source: The Register, ["Claude Opus wrote a Chrome exploit for $2,283."](https://www.theregister.com/2026/04/17/claude_opus_wrote_chrome_exploit/) Since then the UK AI Security Institute has found a freely downloadable model [comparable to Mythos 5](https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges) in its attack simulations.
 
 The practical implication: your AI tooling supply chain discipline must assume that attackers are *already* using models your team could access legitimately, to build exploits against software you run.
 
@@ -158,7 +178,8 @@ The practical implication: your AI tooling supply chain discipline must assume t
 - Use separate API keys for different projects/environments
 - Monitor API usage for unexpected patterns
 - Never share API keys across team members — each person gets their own
-- Log all Mythos API interactions for audit purposes
+- Log security-related AI requests for audit purposes, and keep the logs as protected as the code itself
+- If you join the Cyber Verification Program, Anthropic requires MFA and [API keys replaced at least every seven days](https://support.claude.com/articles/14604842). From February 28, 2027, Defense Access also requires phishing-resistant MFA and no longer allows static API keys
 
 ---
 

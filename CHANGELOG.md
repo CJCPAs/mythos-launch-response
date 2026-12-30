@@ -2,6 +2,43 @@
 
 All notable updates to this project.
 
+## [1.8.0] - 2026-12-29 (December refresh: April to December developments, corrections, working scanner container)
+
+### Corrected
+Earlier versions of this repo got these wrong:
+
+- **Cloudflare does not run on BSD-derived systems.** Its servers run Linux. The note in doc 11 is gone.
+- **Canary environment variables do not fire when variables are listed.** They fire only when someone uses the stolen value (doc 18; this also applies to the 1.6.0 entry below).
+- **Do not give a bait account Domain Admin rights.** Doc 18 used to recommend it. If you followed that advice, remove those rights now.
+- **The "$50 per vulnerability" figure was misleading.** The full search cost under $20,000 for about 1,000 runs. Anthropic says the $50 figure "only makes sense with full hindsight."
+- **The virtual-machine bug was not a working guest-to-host escape.** Anthropic said the model could not build one.
+- **The sandbox escape happened in a test that told the model to try to escape.** Coverage attributes the account to Anthropic's own system card.
+- **AISLE's 12-of-12 OpenSSL result** came from its own analyzer. We could not confirm that the open-source Open Analyzer is the same system.
+- **CrowdStrike Falcon Go is antivirus, not EDR.** Safe Links and Safe Attachments are not in every Microsoft 365 plan. Google Authenticator does offer cloud backup.
+- **An unsupported FBI claim was removed** (that small businesses are most cybercrime victims by count). Cost tables are now labeled as our own estimates.
+- **Quotations.** Doc 04 credited a sentence from Anthropic to Bruce Schneier. A second Schneier quotation and one from Alissa Valentina Knight could not be traced to a source and were removed from doc 04 and the README.
+- **Several "Trail of Bits" skills listed in doc 16 are published by Sentry**, and the listed commands were wrong.
+
+### Added
+- [docs/19-what-changed-april-december-2026.md](docs/19-what-changed-april-december-2026.md): action list, timeline, and how the April forecasts turned out.
+- [docs/20-tax-and-accounting-firms.md](docs/20-tax-and-accounting-firms.md): FTC Safeguards Rule duties, written security plan, breach reporting, filing-season checklist.
+
+### Fixed
+- **Audit scripts. If you ran them before this release, run them again.** The Linux, network and dependency scripts could stop at their first result. `audit-linux.sh` could report an inactive UFW firewall as active. `audit-dependencies.sh` checked the machine's Python packages instead of the project's. `audit-network.sh` could read a subdomain DMARC policy as the main one. `audit-windows.ps1` could fail to start in Windows PowerShell 5.1.
+- **Scanner container.** The old Dockerfile could not build: the Trivy download had been deleted, one npm package version never existed, and the documented build command pointed at the wrong folder. Tools are updated and pinned, Trivy, Grype and TruffleHog downloads are checked against SHA-256 values, and instructions for offline scanning are included.
+- **CI sample in doc 15.** Actions are pinned to commit SHAs and the deprecated Semgrep action is gone.
+- **Dependency-update samples in doc 13.** They now wait before taking routine releases and no longer merge minor updates automatically.
+- Broken links between docs 13, 14 and 6; outdated Windows and macOS menu paths; OWASP Top 10 updated to the 2025 edition.
+
+### Updated
+- **All 13 stack guides and the matching skill references:** flaws exploited in 2026 with fixed versions; end-of-support dates for Windows, Node.js and PHP; Microsoft 365 SMTP AUTH cutoff; Vercel Config and Secret types; new Supabase keys and grants.
+- **Stack guide safety:** Conditional Access steps now exclude break-glass accounts so you do not lock yourself out. Do not use Docker Content Trust, which is retired. Change people's passwords after a compromise rather than on a fixed schedule.
+- Access: Project Glasswing became part of the three-tier Cyber Verification Program on October 6, and individuals can apply (docs 00, 01, 06, 08, 12).
+- "~1% patched" and "zero government guidance" replaced with dated, sourced figures.
+- "Patch These First" table based on CISA's KEV catalog of December 28, 2026 (doc 11).
+- 2026 supply-chain attacks (doc 12).
+- Expired July 2026 deadlines and forecasts, with a note on how they turned out.
+
 ## [1.7.0] - 2026-04-22 (April 19-22 intel refresh + Next.js/Vercel stack guide upgrade)
 
 ### Added

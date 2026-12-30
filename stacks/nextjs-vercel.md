@@ -1,6 +1,18 @@
 # Next.js + Vercel Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For teams deploying Next.js applications on Vercel in the post-Mythos era.**
+
+> **Check your version first (as of 29 December 2026)**
+>
+> | Issue | Status | Fix |
+> |-------|--------|-----|
+> | **December 15, 2026 security release** (eight advisories) | Current | **16.5.2 or 15.5.31** or later; npm's latest is 16.5.3. **13.x and 14.x get no patches**, so upgrade ([Next.js](https://nextjs.org/blog/december-2026-security-release)) |
+> | **CVE-2025-29927**, middleware authorization bypass | Exploited; in the [CISA KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) since December 16, 2026 | 12.3.5, 13.5.9, 14.2.25, 15.2.3 or later. Self-hosted `next start` is affected; Vercel-hosted apps were protected. Stopgap: strip the `x-middleware-subrequest` header at your proxy |
+> | **React2Shell**, CVE-2025-55182, remote code execution in React Server Components | Exploited, including by ransomware groups; in KEV since December 5, 2025 | Upgrade Next.js and React to a supported release. If you ran a vulnerable version on the internet, check for compromise and rotate secrets |
+>
+> **Next.js no longer treats middleware (Proxy) bypasses as vulnerabilities.** Never rely on middleware for authorization. Check permissions in the route, server action or data layer.
 
 ---
 
@@ -26,7 +38,8 @@ For each route, verify:
 // GOOD: Defensive API route pattern
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { getServerSession } from 'next-auth'
+import { getServerSession } from 'next-auth'   // next-auth v4; in v5 call auth()
+import { authOptions } from '@/lib/auth'      // your NextAuth config
 
 const RequestSchema = z.object({
   id: z.string().uuid(),
@@ -35,8 +48,9 @@ const RequestSchema = z.object({
 
 export async function POST(req: NextRequest) {
   // 1. Auth check
-  const session = await getServerSession()
-  if (!session?.user) {
+  // Without authOptions your callbacks do not run, so session.user.id is missing
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -69,31 +83,50 @@ export async function POST(req: NextRequest) {
 
 ## 2. Middleware Security
 
+Use this file for headers and redirects, **not** as your permission check. In Next.js 16 it is named `proxy.ts` and exports a function called `proxy`.
+
 ```typescript
-// middleware.ts - defense in depth
+// middleware.ts (Next.js 15) or proxy.ts (Next.js 16) - headers with a per-request CSP nonce
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
-  const response = NextResponse.next()
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
+  const isDev = process.env.NODE_ENV === 'development'
+  // 'unsafe-inline' or 'unsafe-eval' in script-src would cancel most of the protection,
+  // so scripts need the nonce. React needs 'unsafe-eval' in development only.
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' blob: data:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ')
+
+  // Next.js reads the nonce from the request's CSP header
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-nonce', nonce)
+  requestHeaders.set('Content-Security-Policy', csp)
+  const response = NextResponse.next({ request: { headers: requestHeaders } })
 
   // Security headers
   response.headers.set('X-Frame-Options', 'DENY')
   response.headers.set('X-Content-Type-Options', 'nosniff')
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
-  response.headers.set(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline';"
-  )
-  response.headers.set(
-    'Strict-Transport-Security',
-    'max-age=31536000; includeSubDomains; preload'
-  )
+  // Send this as Content-Security-Policy-Report-Only first and fix what it reports
+  response.headers.set('Content-Security-Policy', csp)
+  // Add includeSubDomains or preload only when every subdomain works over HTTPS; preload is slow to undo
+  response.headers.set('Strict-Transport-Security', 'max-age=31536000')
 
   return response
 }
 ```
+
+A nonce requires the page to be rendered per request, so statically generated pages need a different approach (see the CSP page in the Next.js docs). Add your analytics, payment and API domains to `script-src`, `connect-src` and `frame-src`.
 
 ---
 
@@ -106,7 +139,8 @@ grep -rn "NEXT_PUBLIC_" .env* ./src/
 # Verify no server-side secrets have NEXT_PUBLIC_ prefix
 # These are EXPOSED to the browser:
 # NEXT_PUBLIC_SUPABASE_URL - OK (public by design)
-# NEXT_PUBLIC_SUPABASE_ANON_KEY - OK (public by design)
+# NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (sb_publishable_...) or older ANON_KEY - OK only if RLS is on
+# Anything holding sb_secret_... or a service_role key - CRITICAL VULNERABILITY
 # NEXT_PUBLIC_STRIPE_SECRET_KEY - CRITICAL VULNERABILITY
 ```
 
@@ -114,43 +148,49 @@ grep -rn "NEXT_PUBLIC_" .env* ./src/
 - NEVER prefix server-side secrets with `NEXT_PUBLIC_`
 - Use `server-only` package to prevent accidental client imports
 - Verify build logs don't contain secrets
-- Use Vercel's environment variables — **and mark secrets as `sensitive`, not just `encrypted`** (see below)
+- Use Vercel's environment variables — **and store every real secret as type Secret** (see below)
 
 ### `sensitive` vs `encrypted` on Vercel (lesson from the April 2026 Vercel/Context.ai breach)
 
-Vercel stores three classes of environment variables:
+On August 24, 2026 Vercel replaced the older variable types with two ([changelog](https://vercel.com/changelog/environment-variables-now-use-config-and-secret-types)):
 
-| Type | Storage | Readable via API? | Breach exposure |
-|------|---------|:-:|:-:|
-| `plain` | Unencrypted | Yes | **Fully exposed** |
-| `encrypted` | Encrypted at rest | **Yes — the API can read the value** | **At risk** |
-| `sensitive` | Encrypted, non-readable | **No — the API cannot read the value** | **Protected** |
+| Type | Can the value be read back later? | Use for |
+|------|:-:|---------|
+| **Config** | Yes, by anyone with access to the project | Feature flags, public URLs, non-secret settings |
+| **Secret** (formerly `sensitive`; converted automatically) | No | API keys, database URLs, webhook secrets, signing keys |
 
-The Vercel April 2026 bulletin explicitly stated that environment variables marked `sensitive` were not accessed; encrypted (but non-sensitive) variables were. Many developers assume "encrypted" equals "protected." **It does not.** Encrypted values are readable through the Vercel API by anyone with account-level access.
+In the April 2026 breach, customer variables that were **not** marked sensitive were exposed. Vercel reported no evidence that sensitive ones were ([bulletin](https://vercel.com/kb/bulletin/vercel-april-2026-security-incident), last updated October 16, 2026). "Encrypted at rest" did not help: values that the dashboard or API can show you can also be shown to an attacker with that access.
 
-**Rule:** every real secret (API keys, service-role keys, webhook secrets, signing keys) should be marked `sensitive`. Not just `encrypted`. Not just stored in Vercel's UI.
+**Rule:** every real secret should be type Secret in every environment. The CLI creates Secret by default for Production and Preview but **Config for Development**.
 
 ### Audit your own Vercel env vars today
 
 Use the [GitGuardian post-Vercel-incident guidance](https://blog.gitguardian.com/vercel-april-2026-incident-non-sensitive-environment-variables-need-investigation-too/) as a starting playbook:
 
 ```bash
-# 1. Pull all env vars locally across every environment
-vercel env pull .env.production --environment=production
-vercel env pull .env.preview --environment=preview
-vercel env pull .env.development --environment=development
+# 1. List the variables in every environment (the dashboard shows which are Config and which are Secret)
+vercel env ls
 
-# 2. Scan them for secrets that are not flagged sensitive
-ggshield secret scan path .env.production .env.preview .env.development
+# 2. Pull readable values into a private folder OUTSIDE your repo (this writes them to disk in plain text)
+umask 077; mkdir -p ~/env-audit
+for e in production preview development; do vercel env pull ~/env-audit/$e.env --environment=$e; done
 
-# 3. For any real secret not marked sensitive: rotate + re-add as sensitive
+# 3. Scan them. Any real secret found here is readable, so it is not type Secret
+ggshield secret scan path ~/env-audit/*.env
+
+# 4. For each one: create a new key at the provider, store it as a Secret, redeploy, then revoke the old key
+vercel env rm STRIPE_SECRET_KEY production
+vercel env add STRIPE_SECRET_KEY production --type secret
+
+# 5. Delete the local copies
+rm -r ~/env-audit
 ```
 
-Setting `sensitive` currently requires the dashboard or the Vercel REST API — the CLI (`vercel env add`) does not have a `--sensitive` flag as of CLI v50.37.
+`vercel env add` also accepts `--sensitive` and `--no-sensitive` ([CLI docs](https://vercel.com/docs/cli/env)). Older versions of this guide said the CLI could not do this; it can now.
 
 ### The `sk_live_*` in preview/dev footgun
 
-A common Next.js/Vercel pattern is having the same environment variable value across `production`, `preview`, and `development` scopes "to keep things simple." This is how live Stripe keys end up reachable from preview deployments — which means a preview URL (discoverable via GitHub PR comments, Twitter, etc.) can charge real cards.
+A common Next.js/Vercel pattern is having the same environment variable value across `production`, `preview`, and `development` scopes "to keep things simple." This is how live Stripe keys end up reachable from preview deployments — which means a preview URL (discoverable through pull request comments and shared links) can charge real cards.
 
 Audit rule: `STRIPE_SECRET_KEY` on preview/dev should be `sk_test_*`, not `sk_live_*`. Same principle for any production-vs-test vendor key pair (Resend, Postmark, Twilio, etc.).
 
@@ -197,7 +237,7 @@ async function DashboardPage() {
 
 ### Deployment Protection
 - Enable Vercel Authentication for preview deployments
-- Set up Deployment Protection to **"Standard" at minimum** on production projects
+- Set Deployment Protection to **"Standard" at minimum** on every project
 - Rotate any Deployment Protection tokens after an account security event
 - Use Vercel Firewall if available on your plan
 
@@ -211,7 +251,7 @@ The April 2026 Vercel breach originated with a compromised third-party AI tool (
 - **Teams settings → Members** — confirm only active humans have access. Remove former contractors and stale service accounts.
 - **Connected Git integrations** — GitHub/GitLab/Bitbucket. Verify scope is repo-level, not org-wide admin.
 
-**Before authorizing any new AI tool to connect to your Vercel account**, run the four-channel check in [docs/12-supply-chain-safety.md](../docs/12-supply-chain-safety.md#four-channel-vendor-check): DNS/firewall logs, browser history, email invitations, and identity-provider audit logs.
+**Before authorizing any new AI tool to connect to your Vercel account**, run the four-channel check in [docs/12-supply-chain-safety.md](../docs/12-supply-chain-safety.md#four-channel-vendor-check-added-in-v160-after-vercelcontextai-breach): DNS/firewall logs, browser history, email invitations, and identity-provider audit logs.
 
 ### Long-term: move secrets out of Vercel
 
@@ -222,7 +262,7 @@ Vercel-direct env vars are convenient but concentrate risk. After a breach you a
 - **[1Password Secrets Automation](https://1password.com/developers/secrets-automation)** — if already on 1Password
 - **[HashiCorp Vault](https://www.hashicorp.com/en/products/vault)** — heavyweight, appropriate for regulated workloads
 
-With a secret manager in front of Vercel, a compromised Vercel account is a smaller blast radius — secrets live in the manager, Vercel only ever sees short-lived synced copies, and rotation is one command instead of thirty.
+With a secret manager in front of Vercel, a compromised Vercel account is a smaller blast radius — secrets live in the manager and rotation is one step instead of thirty. Vercel still holds the synced copies, so store those as type Secret and rotate them after any Vercel incident.
 
 ---
 

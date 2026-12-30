@@ -1,8 +1,10 @@
 # Docker and Container Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For teams running containerized applications in the post-Mythos era.**
 
-Containers are not security boundaries by default. A misconfigured container is just a fancy way to run vulnerable software with a false sense of isolation. Mythos found a guest-to-host escape in a memory-safe VMM — container escapes are a real threat.
+Containers are not security boundaries by default. A misconfigured container is just a fancy way to run vulnerable software with a false sense of isolation. Containers share the host's kernel, so one kernel flaw can undo the isolation.
 
 ---
 
@@ -17,10 +19,12 @@ FROM ubuntu:24.04
 # BETTER: Slim variant
 FROM python:3.12-slim
 
-# BEST: Distroless or Alpine (minimal packages, minimal attack surface)
+# BEST: Distroless or slim/Alpine (minimal packages, minimal attack surface)
 FROM gcr.io/distroless/python3-debian12
-FROM node:20-alpine
+FROM node:24-alpine
 ```
+
+**Node 20 stopped getting security fixes on April 30, 2026.** Use 24 (supported to April 30, 2028) or 26; Node 22 ends April 30, 2027 ([Node.js release schedule](https://raw.githubusercontent.com/nodejs/Release/main/schedule.json)).
 
 ### Scan Images for Vulnerabilities
 
@@ -39,7 +43,7 @@ snyk container test your-image:latest
 ```
 
 - [ ] Image scanning integrated into CI/CD pipeline (scan on every build)
-- [ ] No HIGH or CRITICAL vulnerabilities in production images
+- [ ] No fixable HIGH or CRITICAL vulnerabilities in production images; anything in the [CISA KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) fixed first
 - [ ] Base images rebuilt weekly from latest upstream (don't let base image patches go stale)
 
 ### Image Hygiene
@@ -47,10 +51,11 @@ snyk container test your-image:latest
 - [ ] **Pin base image digests**, not just tags (tags can be overwritten)
   ```dockerfile
   # BAD: Tag can change
-  FROM node:20-alpine
+  FROM node:24-alpine
   
-  # GOOD: Pinned digest is immutable
-  FROM node:20-alpine@sha256:abc123def456...
+  # GOOD: Pinned digest is immutable (get yours from: docker buildx imagetools inspect node:24-alpine)
+  # A pinned image never updates itself: let Dependabot or Renovate propose new digests
+  FROM node:24-alpine@sha256:<digest>
   ```
 - [ ] **No secrets in images** — not in ENV, not in COPY, not in build args
   ```bash
@@ -60,18 +65,20 @@ snyk container test your-image:latest
 - [ ] **Multi-stage builds** to keep build tools out of production images
   ```dockerfile
   # Build stage
-  FROM node:20-alpine AS builder
+  FROM node:24-alpine AS builder
   WORKDIR /app
   COPY package*.json ./
   RUN npm ci
   COPY . .
   RUN npm run build
+  RUN npm prune --omit=dev   # drop build-only packages before copying
   
   # Production stage - only the built output
-  FROM node:20-alpine
+  FROM node:24-alpine
   WORKDIR /app
   COPY --from=builder /app/dist ./dist
   COPY --from=builder /app/node_modules ./node_modules
+  USER node
   CMD ["node", "dist/index.js"]
   ```
 - [ ] **Only install production dependencies** in production images
@@ -99,11 +106,8 @@ USER appuser
 
 - [ ] **All production containers run as non-root**
   ```bash
-  # Check running containers
-  docker ps --format '{{.Names}}' | while read name; do
-    user=$(docker exec "$name" whoami 2>/dev/null)
-    echo "$name: $user"
-  done
+  # Check running containers (blank, 0 or root means root)
+  docker ps -q | xargs -r docker inspect --format '{{.Name}}: user={{.Config.User}}'
   ```
 
 ### Drop Capabilities
@@ -177,6 +181,8 @@ services:
     # No "ports:" mapping
 ```
 
+If you need a port on the host itself, bind it to localhost: `"127.0.0.1:5432:5432"`. Docker's published ports bypass UFW rules on Linux, so a host firewall may not save you.
+
 ### Use Custom Networks
 
 ```yaml
@@ -243,7 +249,7 @@ For non-Swarm environments:
 - [ ] **Docker daemon not exposed on network** (no `-H tcp://0.0.0.0:2375`)
   ```bash
   # Check if Docker daemon is listening on TCP
-  ss -tlnp | grep 2375
+  ss -tlnp | grep -E ":237[56]"
   # This should return NOTHING
   ```
 - [ ] **Docker socket not mounted into containers** unless absolutely necessary
@@ -252,12 +258,11 @@ For non-Swarm environments:
   volumes:
     - /var/run/docker.sock:/var/run/docker.sock
   ```
-- [ ] **Docker content trust enabled** for image verification
-  ```bash
-  export DOCKER_CONTENT_TRUST=1
-  ```
+- [ ] **Images verified by digest and signature** (Cosign or Notation)
+  - Do **not** set `DOCKER_CONTENT_TRUST=1`. Docker has [retired Docker Content Trust](https://www.docker.com/blog/docker-content-trust-retirement-and-migration-guidance/); with it on, pulls of official images fail. Unset it if an older guide had you turn it on.
 - [ ] **Docker daemon configured with userns-remap** (maps container root to unprivileged host user)
-- [ ] **Docker version is current** — check for security updates
+- [ ] **Docker version is current** — as of 29 December 2026 the newest releases are Docker Engine 29.10.2 and runc 1.6.1. Recent fixes include runc CVE-2026-119101 and CVE-2026-151720 and an Engine authorization-plugin bypass, CVE-2026-34040 ([release notes](https://docs.docker.com/engine/release-notes/29/))
+- [ ] **Host kernel patched and rebooted** — containers share it. Copy Fail (CVE-2026-31431, in KEV since May 1, 2026) can be reached from inside a container; see the [Linux guide](linux-servers.md)
 
 ---
 
@@ -267,7 +272,6 @@ For non-Swarm environments:
 
 ```yaml
 # Production docker-compose.yml checklist
-version: '3.8'
 services:
   app:
     image: your-registry/app:specific-tag  # Pinned tag, not :latest
@@ -284,7 +288,7 @@ services:
         limits:
           memory: 512M
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]  # curl must exist in the image
       interval: 30s
       timeout: 5s
       retries: 3
@@ -310,7 +314,8 @@ services:
   run: docker build -t app:${{ github.sha }} .
 
 - name: Scan image
-  uses: aquasecurity/trivy-action@master
+  # Pinned to a full commit SHA (v0.36.0), never @master or a tag
+  uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
   with:
     image-ref: app:${{ github.sha }}
     severity: CRITICAL,HIGH
@@ -321,16 +326,18 @@ services:
   run: docker push your-registry/app:${{ github.sha }}
 ```
 
+> **Why the SHA matters:** on March 19, 2026 attackers hijacked 76 of 77 `trivy-action` tags and released a malicious Trivy 0.69.4 (CVE-2026-33634, in KEV since March 26, 2026). If your pipeline ran either around then, rotate every secret it could reach. Safe: action 0.35.0 or later, Trivy 0.69.3 or 0.70+ ([StepSecurity](https://www.stepsecurity.io/blog/trivy-compromised-a-second-time---malicious-v0-69-4-release)).
+
 - [ ] Images scanned for vulnerabilities before push to registry
 - [ ] Pipeline fails on CRITICAL or HIGH findings
-- [ ] Registry uses image signing / content trust
+- [ ] Images signed (Cosign or Notation) and signatures checked at deploy
 - [ ] Base images rebuilt on a schedule (not just when your code changes)
 
 ---
 
 ## 8. Mythos-Specific Concerns
 
-Mythos found a guest-to-host escape in a "memory-safe virtual machine monitor." Containers provide less isolation than VMs. Assume:
+Mythos found a memory bug in a "memory-safe virtual machine monitor" that let a guest crash the host, though it [could not build a working escape](https://www.anthropic.com/research/mythos-preview). Containers provide less isolation than VMs. Assume:
 
 - Container escapes via kernel exploits are a real threat (Mythos found Linux kernel privesc for under $2,000)
 - Image supply chain attacks will increase (trojanized base images, compromised registries)

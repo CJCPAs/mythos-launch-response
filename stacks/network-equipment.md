@@ -1,8 +1,28 @@
 # Network Equipment Security Hardening Guide
 
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
 **For organizations managing routers, firewalls, switches, and access points in the post-Mythos era.**
 
-Network equipment is the forgotten attack surface. It runs 24/7, rarely gets updated, often has default passwords, and sits between your business and the internet. Cisco and Palo Alto Networks are Glasswing founding partners — they're scanning their code. But the router in your office closet with the 4-year-old firmware and admin/admin credentials is on you.
+Network equipment is the forgotten attack surface. It runs 24/7, rarely gets updated, often has default passwords, and sits between your business and the internet. Cisco and Palo Alto Networks were Glasswing founding partners, but the table below shows that did not stop attacks on their products. And the router in your office closet with the 4-year-old firmware and admin/admin credentials is on you.
+
+> **Highest-risk item for most small businesses in 2026: the firewall or VPN box itself.** Attackers have used all of the flaws below. Data: [CISA KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) as of December 28, 2026; confirm fixed versions with your vendor. This is a selection, not every entry: search the catalog for your own brand and model too.
+>
+> | Product | Exploited flaws added to KEV since April 2026 |
+> |---------|-----------------------------------------------|
+> | **Cisco ASA / FTD** | CVE-2026-131524 (Dec 16; full takeover without a login through the VPN web server; no workaround reported), CVE-2026-76418, CVE-2026-20349; Firewall Management Center (FMC) CVE-2026-20316 (ransomware), CVE-2026-20079 |
+> | **SonicWall** | SMA1000 CVE-2026-152654 (Dec 28; fixed in 12.4.3-04052, and the October hotfix is not enough: [advisory](https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024)), CVE-2026-83548 and -83549 (Sep 2), CVE-2026-15409 and -15410 (ransomware); SonicOS SSL VPN CVE-2026-19868 (MFA bypass) |
+> | **Fortinet** | FortiManager/FortiAnalyzer CVE-2026-147577, FortiWeb CVE-2026-142383, CVE-2025-25249 and CVE-2025-61624 (several products), FortiOS CVE-2025-68686, FortiMail CVE-2026-104286, FortiSandbox CVE-2026-25089 and -39808 |
+> | **Palo Alto PAN-OS** | CVE-2026-0342 (Dec 10), CVE-2026-0322, CVE-2026-0300, CVE-2026-0257 (ransomware) |
+> | **Ivanti Connect Secure** | CVE-2026-104935, CVE-2026-111357, CVE-2026-118527 |
+> | **Citrix NetScaler** | CVE-2026-19490, -88771, -88772, -88779, -8452 |
+> | **Check Point** | CVE-2026-50751 (ransomware), -85102, -93616, -123039; SmartConsole CVE-2026-16232 |
+> | **Ubiquiti UniFi OS** | CVE-2026-34908, -34909, -34910 (Jun 23) |
+> | **MikroTik RouterOS** | CVE-2026-67277, -86060, -67279 (Sep) |
+> | **Zyxel / D-Link / Synology** | GS1900 switches CVE-2026-7273; DIR-823X CVE-2025-29635; DSM CVE-2024-10441 (ransomware) |
+> | **Remote support tools** | ScreenConnect CVE-2026-84869, CVE-2024-1708; SimpleHelp CVE-2026-48558, CVE-2024-57726, -57728; BeyondTrust CVE-2026-102764; N-able N-central CVE-2026-18556, -18577, -86218. **Ask your IT provider which of these they use on your machines.** |
+>
+> **Patch, then check for compromise.** A patch does not remove an attacker who is already in. Since June 2026 CISA has marked many entries for forensic triage as well as patching. Have your IT provider review admin accounts, configuration changes and VPN logins, end all active sessions, and rotate the passwords and keys stored on the device.
 
 ---
 
@@ -10,7 +30,7 @@ Network equipment is the forgotten attack surface. It runs 24/7, rarely gets upd
 
 ### Check for Default Credentials
 
-These are the most commonly unchanged defaults. If ANY of these work on your equipment, change them immediately:
+Many newer devices ship with a unique password on the label or force a change at setup. These are the common older defaults. If ANY of these work on your equipment, change them immediately:
 
 | Vendor | Default Username | Default Password | Default Admin URL |
 |--------|-----------------|-----------------|-------------------|
@@ -33,7 +53,7 @@ These are the most commonly unchanged defaults. If ANY of these work on your equ
 
 - [ ] **Log into every router, firewall, switch, and access point**
 - [ ] **Check the current firmware version** against the vendor's website
-- [ ] **Update firmware** if not current
+- [ ] **Update firmware** if not current (save the configuration first, and do it after hours: the office will go offline briefly)
 - [ ] If the device is **end-of-life** (no more firmware updates from vendor) — plan replacement
 
 ```bash
@@ -65,7 +85,7 @@ info
 
 - [ ] **Remote management disabled from WAN** — admin interface should only be accessible from inside the network
   - If you MUST manage remotely, use VPN + management VLAN
-- [ ] **ICMP (ping) disabled from WAN** (reduces reconnaissance)
+- [ ] **ICMP (ping) from WAN disabled** if your provider does not need it (minor benefit; it only cuts casual scanning)
 - [ ] **DNS rebinding protection enabled** (if available)
 - [ ] **SPI (Stateful Packet Inspection) firewall enabled**
 
@@ -81,7 +101,7 @@ info
   WPA3 > WPA2-AES >>> WPA2-TKIP >>> WPA > WEP (completely broken)
   ```
 - [ ] **Wi-Fi password is strong** (16+ characters, not the company name or address)
-- [ ] **SSID is not your company name** (reduces targeting — "Netgear-5G" is better than "SmithCPA-Office")
+- [ ] **SSID is not your company name** (reduces targeting — a neutral name is better than "SmithCPA-Office"; also avoid naming your router brand)
 
 ### Network Separation
 
@@ -137,7 +157,7 @@ Most business routers (Ubiquiti, pfSense, Meraki, Fortinet) support VLANs. Even 
 - [ ] **Spanning tree protection enabled** (prevents network topology attacks)
 - [ ] **Management VLAN separated** from user traffic
 
-For unmanaged switches: they're just dumb pipe. Ensure they're physically secured (locked closet) and replace with managed switches when budget allows.
+For unmanaged switches: they have no settings to secure. Ensure they're physically secured (locked closet) and replace with managed switches when budget allows.
 
 ---
 
@@ -148,10 +168,12 @@ Your router is likely your DNS server for the office.
 - [ ] **Use a DNS provider with malware filtering:**
   | Provider | IP | What It Blocks |
   |----------|-----|---------------|
-  | Cloudflare for Families | 1.1.1.3 | Malware |
-  | Cloudflare for Families | 1.1.1.2 | Malware + adult content |
-  | Quad9 | 9.9.9.9 | Malware |
-  | OpenDNS | 208.67.222.222 | Configurable |
+  | Cloudflare for Families | 1.1.1.2 (backup 1.0.0.2) | Malware |
+  | Cloudflare for Families | 1.1.1.3 (backup 1.0.0.3) | Malware + adult content |
+  | Quad9 | 9.9.9.9 (backup 149.112.112.112) | Malware |
+  | OpenDNS | 208.67.222.222 (backup 208.67.220.220) | Configurable |
+
+  Use the backup address from the **same** provider. An unfiltered backup such as 8.8.8.8 lets lookups skip the filter. If you run Windows domain controllers, computers must keep using those for DNS; set the filter as the forwarder instead.
 
 - [ ] Configure these as the DNS servers in your router's DHCP settings (so all devices on the network automatically use them)
 - [ ] **DNSSEC validation enabled** (if your router supports it)
@@ -206,7 +228,7 @@ Many SMBs use the router their ISP provided. These are often poorly configured a
 
 Option 1 is best. Option 3 is easiest. Option 2 is the minimum.
 
-- [ ] **ISP remote management disabled** (ISPs often leave remote access enabled for support — this is a backdoor)
+- [ ] **ISP remote management disabled** (ISPs often leave remote access enabled for support — it is another way in)
 - [ ] **ISP device firmware updated** (call your ISP and ask for the latest firmware)
 - [ ] **Default ISP admin password changed**
 
@@ -214,28 +236,29 @@ Option 1 is best. Option 3 is easiest. Option 2 is the minimum.
 
 ## 9. End-of-Life Equipment
 
-Network equipment that no longer receives firmware updates is a ticking time bomb.
+Network equipment that no longer receives firmware updates stays vulnerable forever once a flaw is found.
 
 - [ ] **Inventory all network equipment** with model and firmware version
 - [ ] **Check each device against vendor's end-of-life list**
-- [ ] **Replace any EOL equipment** — no firmware updates means no patches for Mythos-discovered vulnerabilities
+- [ ] **Replace any EOL equipment** — no firmware updates means no patch when the next flaw is found, by AI or by people
 - [ ] **Budget for replacement** if not immediate — network equipment typically lasts 5-7 years before EOL
 
-Cisco and Palo Alto are Glasswing partners. If they find vulnerabilities in their own equipment, patches will ship for supported hardware. EOL hardware gets nothing.
+Patches ship for supported hardware only. EOL hardware gets nothing.
+
+**Buying a replacement router in the US:** since March 23, 2026 the FCC does not authorize new *models* of foreign-made consumer routers without conditional approval ([FCC DA 26-278](https://docs.fcc.gov/public/attachments/DA-26-278A1.pdf)). Routers already authorized remain legal to own, sell and use, so this is not a reason to throw yours out. An FCC waiver lets makers keep shipping firmware updates for them to at least March 1, 2027 ([FCC DA 26-286](https://docs.fcc.gov/public/attachments/DA-26-286A1.pdf)); later reports of an extension to 2029 are not confirmed here. Ask how long the maker promises security updates before you buy.
 
 ---
 
 ## 10. Mythos-Specific Concerns
 
-Cisco and Palo Alto Networks are Glasswing founding partners. Broadcom (which owns VMware and Symantec) is also a partner. This means:
+Cisco, Palo Alto Networks and Broadcom (which owns VMware and Symantec) were Glasswing founding partners. Fortinet, SonicWall and the consumer brands were not on that list. The program expanded in June 2026 without [naming the new organizations](https://www.anthropic.com/news/expanding-project-glasswing), and was [folded into Anthropic's Cyber Verification Program on October 6, 2026](https://www.anthropic.com/news/cyber-verification-program). This means:
 
-- Enterprise firewall and network equipment firmware will be scanned by Mythos
-- Patches for Cisco IOS, Palo Alto PAN-OS, and Fortinet FortiOS may arrive faster than usual through July 2026
-- Consumer/small business network equipment (Netgear, TP-Link, Linksys) is **NOT** covered by Glasswing
+- Partner vendors had early access to AI scanning, but the table at the top shows their products were still exploited in 2026
+- We found no public confirmation that consumer brands (Netgear, TP-Link, Linksys) took part
 
 **If you run consumer-grade network equipment:**
-- You will NOT get Mythos-informed patches
-- Consider upgrading to Ubiquiti, pfSense, or a Cisco small business device that receives active security updates
+- Turn on automatic firmware updates if the router offers them
+- Consider a business-class device with a published end-of-support date. No brand is immune: Ubiquiti, MikroTik, Zyxel and Cisco all had exploited flaws in 2026, so choose one you will actually keep updated
 - At minimum, keep firmware current and default credentials changed
 
 ---
@@ -243,7 +266,7 @@ Cisco and Palo Alto Networks are Glasswing founding partners. Broadcom (which ow
 ## Quick Wins (Do Today)
 
 1. Log into your router — is the admin password still the default? Change it NOW.
-2. Check firmware version against vendor's website — update if behind
+2. Compare your firewall, VPN and NAS models with the table at the top, then check firmware against the vendor's website — update if behind
 3. Disable UPnP
 4. Disable remote management from WAN
 5. Set up a guest Wi-Fi network separated from your business network

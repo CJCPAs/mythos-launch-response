@@ -1,6 +1,9 @@
 # Day Zero Playbook: When You Get Mythos-Class Access
 
-**Date:** April 11, 2026 (last updated April 17, 2026)
+*Educational only, provided "as is." Not professional advice. See the [full disclaimer](../README.md).*
+
+**Date:** April 11, 2026
+**Last Updated:** December 2026
 **Audience:** Organizations preparing for access to Mythos-class vulnerability discovery tools
 
 ---
@@ -9,19 +12,23 @@
 
 When you get access to AI-powered vulnerability discovery, you'll have limited time and credits. Every dollar needs to count.
 
-**As of April 17, 2026, there are three realistic access paths:**
+**As of December 29, 2026, there are three realistic access paths:**
 
-1. **Claude Opus 4.7 + Cyber Verification Program** (the most likely path for SMBs and independent security consultants) — officially launched April 16, 2026. Application-based. $5/$25 per million tokens. Opus 4.7 has *deliberately reduced* cyber capability vs. Mythos but is the real-world tool most defenders will use. [Anthropic announcement](https://www.anthropic.com/news/claude-opus-4-7).
-2. **Glasswing partner access** (restricted) — the 12 named partners plus ~40 unnamed organizations. Not accepting new applications.
-3. **Mythos Preview direct access** (invitation-only) — via Claude API, Amazon Bedrock, Google Cloud Vertex AI, or Microsoft Foundry with allow-list entry.
+1. **A current general model, no application needed** — for example [Claude Opus 5.6, $4 input / $20 output per million tokens](https://platform.claude.com/docs/en/models/overview). Anthropic says its general models can be used for [code review, patching known issues, finding vulnerabilities in source code you own, and triaging alerts](https://www.anthropic.com/news/cyber-verification-program). Start here. Expect some requests to be refused, above all anything that asks for a working exploit (Prompt 4 below).
+2. **Cyber Verification Program, Defense Access** — for organizations and individuals on paid plans who do defensive work, including validating vulnerabilities. It covers Mythos 5.1/5.2 as well as current Opus and Sonnet models. [Review takes about two days](https://support.claude.com/articles/14604842). Applicants must attest to MFA and API keys replaced at least every seven days; from February 28, 2027, phishing-resistant MFA is required and static API keys end.
+3. **Cyber Verification Program, Red Team Access** — for organizations doing authorized penetration testing, on Enterprise or API plans. About two weeks, currently longer.
 
-This playbook is written to work for all three — the prompts and priority order are the same. Mythos finds more, faster, but Opus 4.7 and even Opus 4.6 have crossed the threshold: Hacktron demonstrated on April 17 that Opus 4.6 can build a working Chrome exploit chain for $2,283 over ~20 hours. The capability is real with generally-available models; Mythos is an acceleration, not a gate.
+The invitation-only paths we described in April are gone: Mythos Preview was [deprecated on June 9](https://platform.claude.com/docs/en/about-claude/model-deprecations), and Project Glasswing was merged into the program on October 6.
+
+**Before you send code or logs:** the program [requires data retention](https://support.claude.com/articles/14604842), and work done for clients needs a separate approval. If the code or data belongs to a client or is covered by a confidentiality rule, get permission first. Remove live passwords and keys.
+
+The prompts and priority order below are the same for every path. You do not need the top model to get real findings: in April a researcher used the general-release Opus 4.6 to help build a working Chrome exploit chain [for $2,283 over about 20 hours](https://www.theregister.com/2026/04/17/claude_opus_wrote_chrome_exploit/).
 
 **Priority order:**
 1. **Internet-facing assets first** — highest exposure
 2. **Systems holding sensitive data second** — highest impact if breached
-3. **Custom/niche software third** — not covered by Glasswing
-4. **Commodity software last** — already being scanned by Glasswing partners
+3. **Custom/niche software third** — probably not being scanned by anyone else
+4. **Commodity software last** — already being scanned by its vendors
 
 **Do NOT waste credits scanning Windows or Chrome.** Microsoft and Google are doing that. **Scan what nobody else is scanning for you.**
 
@@ -54,7 +61,7 @@ Complete this BEFORE access arrives so Day Zero is pure execution:
 
 ## 2. The Anthropic Red Team Scaffold
 
-This is adapted from [the methodology Anthropic's Frontier Red Team uses](https://red.anthropic.com/2026/mythos-preview/). These are the actual prompts.
+This is adapted from [the methodology Anthropic's Frontier Red Team described](https://www.anthropic.com/research/mythos-preview): rank files, scan each one, then have a second agent check the findings. The prompts below are our own wording, not Anthropic's.
 
 ### Prompt 1: File Ranking
 
@@ -110,6 +117,8 @@ and determine:
 ```
 
 ### Prompt 4: Exploit Validation (Critical/High Only)
+
+General models usually refuse this one. It needs Cyber Verification Program access. Only use it on systems you own or have written permission to test. If you can't run it, treat the finding as real and fix it.
 
 ```
 The following vulnerability has been identified in our codebase. Please attempt 
@@ -167,7 +176,7 @@ Any application that touches sensitive data or faces external users.
 
 ### Hour 12-16: Priority 4 — Configuration Verification
 
-Glasswing partners scan the CODE but not YOUR CONFIGURATION of that code.
+Vendors scan their CODE but not YOUR CONFIGURATION of that code.
 
 - OS security settings and hardening
 - Cloud IAM policies
@@ -256,14 +265,15 @@ For each vulnerability discovered:
 
 ## 7. Access Pathways to Monitor
 
-| Pathway | Status (as of April 2026) |
+| Pathway | Status (as of December 29, 2026) |
 |---------|--------------------------|
-| **Cyber Verification Program** | Forthcoming — apply immediately when available |
-| **Claude for Open Source** | Open for open source maintainers |
-| **Future Claude Opus** | TBD — will include gated security capabilities |
-| **Third-party security firms** | Some pentest firms may gain Glasswing access |
-| **Open-source AI tools** | AISLE and others building discovery scaffolds on existing models |
+| **Cyber Verification Program** | Open, three tiers. [Eligibility and how to apply](https://support.claude.com/articles/14604842) |
+| **OSS Scanner** | Open. [Free, opt-in scanning](https://www.anthropic.com/research/oss-scanner-dec-2026) for open-source maintainers |
+| **Claude Security** | For Claude Enterprise customers; [scans codebases, including with Mythos 5.2](https://www.anthropic.com/claude-fable-and-mythos-5-2) |
+| **Third-party security firms** | Penetration testing firms can apply for Red Team Access. Ask yours which tools it uses |
+| **OpenAI** | [Trusted Access for Cyber / Daybreak](https://openai.com/index/daybreak-securing-the-world/), for verified defenders |
+| **Open-source AI tools** | AISLE's Open Analyzer and others |
 
 ---
 
-*This playbook is ready to execute. When access arrives, start at Section 2.*
+*This playbook is ready to execute. Finish Section 1, then start at Section 2.*
